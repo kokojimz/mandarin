@@ -835,9 +835,10 @@
   @media (max-width:380px){ .ln-dayrow .ln-seal{ display:none; } .ln-dayrow .ln-t{ white-space:normal; } }   /* a narrow phone: no room for the seal */
   .ln-ses{ font-variant-numeric:tabular-nums; }   /* the day's reviews: done / all, part of the title */   /* narrower next to the medal: the line may wrap, not be cut */
   .ln-head .ln-dayrow{ margin-bottom:8px; }
-  .ln-tl{ position:relative; height:74px; margin:4px 0 6px; --tl-l:31px; --tl-r:31px; }   /* no box of its own; the end medals centred over the daily review's seal and its Start (lnTlFit) */
-  .ln-tl-line{ position:absolute; left:var(--tl-l); right:var(--tl-r); top:25px; height:3px; border-radius:3px; background:var(--border); overflow:hidden; }
-  .ln-tl-line i{ display:block; height:100%; background:var(--accent); }
+  .ln-tl{ position:relative; height:74px; margin:4px 0 6px; --tl-l:31px; --tl-r:31px; }   /* no box of its own; N1 centred over the daily review's seal, B2 as far in from the right (lnTlFit) */
+  .ln-tl-seg{ position:absolute; top:25px; height:3px; background:var(--border); overflow:hidden; }
+  .ln-tl-seg i{ display:block; height:100%; background:var(--accent); }
+  .ln-tl-seg.hl-a{ --a:5px; } .ln-tl-seg.hl-b{ --b:5px; }   /* next to the framed medal: out of its frame */
   .ln-tl-p{ position:absolute; top:3px; width:50px; margin-left:-25px; padding:0; border:0; background:none; font:inherit; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; gap:7px; -webkit-tap-highlight-color:transparent; }
   .ln-tl-p .md{ width:42px; height:44px; display:grid; place-items:center; border-radius:11px; transition:transform .15s; }
@@ -845,7 +846,7 @@
   .ln-tl-p b{ font-size:11px; line-height:1; color:var(--sub); }
   .ln-tl-p:not(.ok) .md svg{ filter:grayscale(1); }
   .ln-tl-p.ok b{ color:var(--text); }
-  .ln-tl-p.here .md{ box-shadow:0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent); }
+  .ln-tl-p.here .md{ outline:1.5px solid var(--accent); outline-offset:2px; }   /* the line stops at the frame, not through it */
   .ln-tl-p.here b{ color:var(--accent); }
   .ln-tl-p:active .md{ transform:scale(.9); }
   @media (hover:hover){ .ln-tl-p:hover .md{ transform:scale(1.08); } }
@@ -866,7 +867,6 @@
     font-family:inherit; font-size:.85rem; font-weight:700; line-height:1; cursor:pointer; flex:none; -webkit-tap-highlight-color:transparent; }   /* like End in a quiz */
   .ln-reset:active{ opacity:.6; }
   .ln-lv{ margin:18px 0 4px; }
-  .ln-head + .ln-lv, .ln-head + .ln-dayrow + .ln-lv{ margin-top:8px; }   /* the first level: close under the top */
   .ln-lv-h{ display:flex; align-items:baseline; gap:10px; }
   .ln-lv-h b{ font-size:1.35rem; }
   .ln-lv-h span{ color:var(--sub); font-size:.8rem; }
@@ -7598,8 +7598,8 @@ function lnRender(){
   const kept = s.kept[lnDay()] || 0;
   const seal = `<span class="ln-seal" lang="zh-TW">溫</span>`, lit = kept ? ' lit' : '';
   const day = !learned ? '' : `<div class="ln-dayrow">${due
-    ? `<button type="button" class="ln-daily${lit}" id="lnDaily">${seal}<span class="ln-tx"><span class="ln-t">${tx('Daily review')} <span class="ln-ses">(${kept}/${kept + Math.ceil(due / LN_DAILY_N)})</span></span><span class="ln-s">${tx('{0} words today', due)}</span></span><span class="ln-go">${tx('Start')}</span></button>`
-    : `<div class="ln-daily done${lit}">${seal}<span class="ln-tx"><span class="ln-t">${tx('Daily review')}</span><span class="ln-s">${tx('Done for today')}</span></span><span class="ln-r">${lnIcon.check}</span></div>`}</div>`;
+    ? `<button type="button" class="ln-daily${lit}" id="lnDaily">${seal}<span class="ln-tx"><span class="ln-t">${tx('Daily review')} <span class="ln-ses">(${kept}/${kept + Math.ceil(due / LN_DAILY_N)})</span></span><span class="ln-s">${tx('{0} words to review today', due)}</span></span><span class="ln-go">${tx('Start')}</span></button>`
+    : `<div class="ln-daily done${lit}">${seal}<span class="ln-tx"><span class="ln-t">${tx('Daily review')}</span><span class="ln-s">${tx('All caught up for today')}</span></span><span class="ln-r">${lnIcon.check}</span></div>`}</div>`;
   html += lnTimeline(s, list, cur);   // the road of medals: always on screen
   html += due ? day + '</div>' : '</div>' + day;
   let lastLv = '', lastUnit = '', lessonNo = 0;
@@ -7640,22 +7640,22 @@ function lnRender(){
   lnTlFit(); lnTlSpot();
 }
 // the road of medals, N1 to the last level: one per level test (taken any time, to skip ahead), coloured once earned,
-// the line filled up to where you are, the level on screen framed; a medal takes you to its level's heading
+// the line filled as far as the whole path is done, the level on screen framed; a medal takes you to its level's heading
 function lnTimeline(s, list, cur){
   const stops = list.map((l, i) => ({l, i})).filter(x => x.l.test);
   if(stops.length < 2) return '';
   const n = stops.length - 1, top = LN_LEVELS.indexOf(lnMedalOf(s));   // a medal counts once its test or a later one is passed
   const got = k => LN_LEVELS.indexOf(stops[k].l.lv) <= top;
-  let f = 1;   // how far along the line, 0..1
-  if(cur >= 0){
-    const k = stops.findIndex(x => x.i >= cur), a = k > 0 ? stops[k - 1].i : -1, b = k >= 0 ? stops[k].i : list.length;
-    f = k < 0 ? 1 : Math.max(0, (k - 1 + (cur - a) / Math.max(1, b - a)) / n);
-  }
+  const f = list.filter(l => s.done[l.key]).length / list.length;   // the line: all of the path done so far, N1 to the end
   const pts = stops.map((x, k) => {
     const nm = tx('{0} test', x.l.lv), st = got(k) ? ' ok' : '';
     return `<button type="button" class="ln-tl-p${st}" data-lv="${x.l.lv}" style="left:calc(var(--tl-l) + (100% - var(--tl-l) - var(--tl-r)) * ${(k / n).toFixed(4)})" title="${escAttr(nm)}" aria-label="${escAttr(nm)}"><span class="md">${lnMedal(x.l.lv)}</span><b>${x.l.lv}</b></button>`;
   }).join('');
-  return `<div class="ln-tl"><div class="ln-tl-line"><i style="width:${(f * 100).toFixed(2)}%"></i></div>${pts}</div>`;
+  // the line: one piece between each two medals, tucked a little under them so it meets their edge (the framed one: it
+  // stops outside the frame, lnTlSpot), each piece filled its share
+  const span = '(100% - var(--tl-l) - var(--tl-r))';
+  const segs = stops.slice(1).map((x, k) => `<div class="ln-tl-seg" data-k="${k}" style="left:calc(var(--tl-l) + ${span} * ${(k / n).toFixed(4)} + 18px + var(--a, 0px));width:calc(${span} / ${n} - 36px - var(--a, 0px) - var(--b, 0px))"><i style="width:${(Math.min(1, Math.max(0, f * n - k)) * 100).toFixed(1)}%"></i></div>`).join('');
+  return `<div class="ln-tl">${segs}${pts}</div>`;
 }
 function lnTimelineGo(lv){   // a medal: up or down to its level's heading, just under the top that stays
   const h = lnWrap.querySelector(`.ln-lv[data-lv="${lv}"]`); if(!h) return;
@@ -7663,13 +7663,13 @@ function lnTimelineGo(lv){   // a medal: up or down to its level's heading, just
   const y = Math.max(0, learnEl.scrollTop + h.getBoundingClientRect().top - top - 6);
   learnEl.scrollTo({top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
-// the first and last medal centred over the daily review's seal and its Start (or ✓) when it is there
+// the first medal centred over the daily review's seal (when it is there), the last as far in from the right
 function lnTlFit(){
   const tl = lnWrap.querySelector('.ln-tl'), d = lnWrap.querySelector('.ln-daily'); if(!tl || !d) return;
-  const a = d.querySelector('.ln-seal'), b = d.querySelector('.ln-go, .ln-r'), r = tl.getBoundingClientRect(); if(!a || !b || !r.width) return;
-  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-  tl.style.setProperty('--tl-l', (ra.left + ra.width / 2 - r.left).toFixed(1) + 'px');
-  tl.style.setProperty('--tl-r', (r.right - (rb.left + rb.width / 2)).toFixed(1) + 'px');
+  const a = d.querySelector('.ln-seal'), r = tl.getBoundingClientRect(); if(!a || !r.width) return;
+  const ra = a.getBoundingClientRect();
+  const m = (ra.left + ra.width / 2 - r.left).toFixed(1) + 'px';   // the same both sides: B2 as far from the right as N1 from the left
+  tl.style.setProperty('--tl-l', m); tl.style.setProperty('--tl-r', m);
 }
 // which level the page shows now (its header passed under the sticky top, a third of the way down): its medal is framed
 function lnTlSpot(){
@@ -7679,6 +7679,8 @@ function lnTlSpot(){
   let lv = '';
   lnWrap.querySelectorAll('.ln-lv[data-lv]').forEach(h => { if(!lv || h.getBoundingClientRect().top <= y) lv = h.dataset.lv; });
   pts.forEach(p => p.classList.toggle('here', p.dataset.lv === lv));
+  const h = [...pts].findIndex(p => p.dataset.lv === lv);
+  lnWrap.querySelectorAll('.ln-tl-seg').forEach(g => { const k = +g.dataset.k; g.classList.toggle('hl-a', k === h); g.classList.toggle('hl-b', k + 1 === h); });
 }
 // which units are opened / closed with their arrow (kept in this browser; a unit never touched: open only if you are in it)
 const LS_LNOPEN = 'tocfl-learn-open-v1';
@@ -7948,7 +7950,7 @@ function xmRender(){
     ? `<button type="button" class="cf-btn cf-yes xm-cta" data-resume="1">${tx('Continue the test')}<small>${tx('{0}/{1} answered · {2} left', saved.resp.length, XM_SIM_N, xmClock(saved.left))}</small></button>
        <button type="button" class="cf-btn xm-cta2" data-sim="1">${tx('Start a new test')}</button>`
     : `<button type="button" class="cf-btn cf-yes xm-cta" data-sim="1">${tx('Start the test')}</button>`;
-  xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL reading test')}</b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
+  xmWrap.innerHTML = `<div class="xm-head"><b>${tx('TOCFL reading test')} <span lang="zh-TW">閱讀</span></b><span>${tx('Mock tests from SC-TOP, with explanations')}</span></div>
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: {0} questions, {1} minutes, no explanations until the end. Get your score (0–700) and level.', XM_SIM_N, XM_SIM_MIN)}</p></div></div>
       <div class="xm-chips"><span>⏱ ${XM_SIM_MIN} ${tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
       ${sim}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
@@ -8299,7 +8301,7 @@ Object.assign(ID_TEXT, {"Review": "Ulangan", "What does it mean?": "Apa artinya?
   "Back": "Kembali", "{0} questions": "{0} soal", "Practice again the words you missed most.": "Latihan lagi kata-kata yang paling sering salah.",
   "{0} questions from all the words of {1}. {2}% opens the next level.": "{0} soal dari semua kata {1}. Dapat {2}% untuk membuka level berikutnya.",
   "Tap to hear it again": "Ketuk untuk dengar lagi", "Tap {0} to hear it again": "Ketuk {0} untuk dengar lagi", "Pick your buddy": "Pilih temanmu", "+ {0} more": "+ {0} lagi", "Today’s goal reached!": "Target hari ini tercapai!", "{0} is open!": "{0} terbuka!",
-  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words today": "{0} kata hari ini", "Done for today": "Beres hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
+  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words to review today": "{0} kata perlu diulang hari ini", "All caught up for today": "Semua sudah diulang hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
 lnIcon.review = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 9.5A8 8 0 0 0 5 7.6M4.5 14.5A8 8 0 0 0 19 16.4"/><path d="M5 3.5v4.3h4.3M19 20.5v-4.3h-4.3"/></svg>';
 const LN_PASS = .8, LN_TEST_N = 20, LN_LESSON_N = 15, LN_REVIEW_N = 12, LN_GROUP = '🎓';
 function lnEnsureGroup(){   // the group there once a lesson is done, and shown / hidden as the progress on this device says
