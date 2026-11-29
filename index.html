@@ -835,6 +835,21 @@
   @media (max-width:380px){ .ln-dayrow .ln-seal{ display:none; } .ln-dayrow .ln-t{ white-space:normal; } }   /* a narrow phone: no room for the seal */
   .ln-ses{ font-variant-numeric:tabular-nums; }   /* the day's reviews: done / all, part of the title */   /* narrower next to the medal: the line may wrap, not be cut */
   .ln-head .ln-dayrow{ margin-bottom:8px; }
+  .ln-prac .ln-seal{ background:var(--bg); }
+  .pr-card{ max-height:min(86vh, 640px); display:flex; flex-direction:column; }
+  .pr-sub{ margin:4px 0 12px; }
+  .pr-lvs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:10px; }
+  .pr-l{ height:34px; padding:0; border-radius:9px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
+  .pr-l.on{ border-color:var(--accent); background:var(--accent); color:#fff; }
+  .pr-l:disabled{ opacity:.35; cursor:default; }   /* a level not begun yet */
+  .pr-in{ width:100%; box-sizing:border-box; height:44px; padding:0 12px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:16px; }
+  .pr-in:focus{ outline:none; border-color:var(--accent); }
+  .pr-list{ flex:1; min-height:0; overflow-y:auto; margin:8px 0 2px; }
+  .pr-row{ display:flex; align-items:baseline; gap:10px; padding:6px 2px; border-bottom:1px solid var(--border); font-size:.9rem; }
+  .pr-row:last-child{ border-bottom:0; }
+  .pr-row b{ flex:none; min-width:22px; color:var(--accent); }
+  .pr-row.off{ opacity:.45; } .pr-row.off b{ color:var(--sub); }
+  .pr-yes:disabled{ opacity:.45; cursor:default; }
   .ln-tl{ position:relative; height:74px; margin:4px 0 6px; --tl-l:31px; --tl-r:31px; }   /* no box of its own; N1 centred over the daily review's seal, B2 as far in from the right (lnTlFit) */
   .ln-tl-line{ position:absolute; left:var(--tl-l); right:var(--tl-r); top:25px; height:3px; background:var(--border); overflow:hidden; }
   .ln-tl-line i{ display:block; height:100%; background:var(--accent); }
@@ -7540,12 +7555,13 @@ function lnList(){
   });
   return LN_LIST;
 }
-function lnLoad(){ try{ const s = JSON.parse(localStorage.getItem(LS_LEARN) || '{}'); return {done: s.done || {}, days: s.days || {}, stars: s.stars || {}, miss: s.miss || {}, srs: s.srs || {}, kept: s.kept || {}}; }catch(e){ return {done: {}, days: {}, stars: {}, miss: {}, srs: {}, kept: {}}; } }
+function lnLoad(){ try{ const s = JSON.parse(localStorage.getItem(LS_LEARN) || '{}'); return {done: s.done || {}, days: s.days || {}, stars: s.stars || {}, miss: s.miss || {}, srs: s.srs || {}, kept: s.kept || {}, prac: s.prac || {}}; }catch(e){ return {done: {}, days: {}, stars: {}, miss: {}, srs: {}, kept: {}, prac: {}}; } }
 function lnClean(x){
   const map = (o, ok) => { const r = {}; if(o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).slice(0, 20000).forEach(k => { if(typeof k === 'string' && k.length < 80 && ok(o[k])) r[k] = o[k]; }); return r; };
   const num = v => Number.isFinite(v) && v >= 0 && v < 1e7;
   return {done: map(x.done, v => v === 1), days: map(x.days, num), stars: map(x.stars, v => [1, 2, 3].includes(v)), miss: map(x.miss, num),
-          srs: map(x.srs, v => Array.isArray(v) && v.length === 2 && num(v[0]) && Number.isInteger(v[1]) && v[1] >= 0 && v[1] < 7), kept: map(x.kept, v => Number.isInteger(v) && v >= 1 && v < 1000)};   // a day: how many daily reviews were done
+          srs: map(x.srs, v => Array.isArray(v) && v.length === 2 && num(v[0]) && Number.isInteger(v[1]) && v[1] >= 0 && v[1] < 7), kept: map(x.kept, v => Number.isInteger(v) && v >= 1 && v < 1000),   // a day: how many daily reviews were done
+          prac: map(x.prac, v => Number.isInteger(v) && v >= 1 && v < 1000)};   // a day: how many practice rounds
 }
 function lnSave(s){ try{ localStorage.setItem(LS_LEARN, JSON.stringify(s)); }catch(e){} }
 // start Learn over: lessons, stars, streak and reviews, and the Learn group goes (it comes back after your next lesson)
@@ -7563,7 +7579,7 @@ const lnDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1)
 // days in a row with at least one lesson, up to today (or yesterday, while today has none yet)
 function lnStreak(s){
   const d = new Date(); let n = 0;
-  const on = d => s.days[lnDay(d)] || s.kept[lnDay(d)];   // a day of lessons, or of a daily review only (it keeps the streak)
+  const on = d => s.days[lnDay(d)] || s.kept[lnDay(d)] || s.prac[lnDay(d)];   // a day of lessons, or of a daily review or practice only (they keep the streak)
   if(!on(d)) d.setDate(d.getDate() - 1);
   while(on(d)){ n++; d.setDate(d.getDate() - 1); }
   return n;
@@ -7580,6 +7596,81 @@ const LN_MEDAL_SVG = {q: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"2 
 let lnMedalN = 0;
 const lnMedal = k => LN_MEDAL_SVG[k].replace(/MID/g, 'md' + (++lnMedalN));
 const lnMedalOf = s => LN_LEVELS.filter(lv => s.done[lv + '.test']).pop() || 'q';   // the highest level test passed
+// ---- practice: units picked by hand, gone over again (20 questions, the words you miss most first). It keeps the streak,
+// not the day's goal; a miss brings the word back in tomorrow's daily review, a right answer changes nothing there ----
+const LS_PRAC = 'tocfl-prac-v1';
+function lnPracUnits(s, list){   // the units with something learnt in them, in order: [{uk, lv, ui, name, words}]
+  const out = [], by = new Map();
+  list.forEach(l => { if(!l.words || !s.done[l.key]) return; const uk = l.lv + '.' + l.ui;
+    if(!by.has(uk)){ const u = {uk, lv: l.lv, ui: l.ui, name: l.name, words: []}; by.set(uk, u); out.push(u); }
+    by.get(uk).words.push(...l.words); });
+  return out;
+}
+function lnPracPicked(s, list){   // what was typed last time: {lv, txt, uks} (uks: the units of it you have begun), or null
+  let p = null; try{ p = JSON.parse(localStorage.getItem(LS_PRAC) || 'null'); }catch(e){}
+  if(!p || typeof p !== 'object' || !LN_LEVELS.includes(p.lv) || typeof p.txt !== 'string') return null;
+  const uks = lnPracParse(p.lv, p.txt, s, list).filter(x => x.u).map(x => x.u.uk);
+  return {lv: p.lv, txt: p.txt, uks};
+}
+// "3, 5-7" (or 3 5 7, 5–7): the unit numbers typed, each with its unit when you have begun it
+function lnPracParse(lv, txt, s, list){
+  const max = (LN_THEMES[lv] || []).length, nums = [], have = new Map(lnPracUnits(s, list).map(u => [u.uk, u]));
+  (txt.match(/\d+\s*[-–—~]\s*\d+|\d+/g) || []).forEach(t => {
+    const m = t.match(/(\d+)\s*[-–—~]\s*(\d+)/), a = m ? +m[1] : +t, b = m ? +m[2] : +t;
+    for(let n = Math.min(a, b); n <= Math.max(a, b) && nums.length < 200; n++) if(!nums.includes(n)) nums.push(n);
+  });
+  return nums.slice(0, 60).map(n => ({n, ok: n >= 1 && n <= max, u: have.get(lv + '.' + (n - 1)) || null}));
+}
+function lnPracRows(uks, s){   // up to 20 words of those units: the most missed, then the least sure in the daily review, a little shuffled
+  const pick = new Set(uks), seen = new Set(), rows = [];
+  lnPracUnits(s, lnList()).filter(u => pick.has(u.uk)).forEach(u => u.words.forEach(hz => { const r = lnRow(hz, u.lv); if(r && !seen.has(lnKey(r))){ seen.add(lnKey(r)); rows.push(r); } }));
+  const score = r => { const k = lnKey(r), v = s.srs[k]; return (s.miss[k] || 0) * 3 - (v ? v[1] : 0) + Math.random() * 2; };
+  return rows.map(r => [score(r), r]).sort((a, b) => b[0] - a[0]).slice(0, LN_DAILY_N).map(x => x[1]);
+}
+function lnPracOpen(){
+  const s = lnLoad(), list = lnList(), units = lnPracUnits(s, list), last = lnPracPicked(s, list);
+  if(!units.length){ toast(tx('Nothing to review today')); return; }
+  let ov = document.getElementById('prOverlay');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'prOverlay'; ov.className = 'confirm-overlay'; ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = `<div class="confirm-card pr-card" role="dialog" aria-modal="true" aria-labelledby="prTitle"><span class="x-close"><button type="button" class="x-btn" aria-label="${escAttr(tx('Close'))}">✕</button></span>
+      <div class="cf-title" id="prTitle"></div><div class="fm-sub pr-sub"></div><div class="pr-lvs"></div>
+      <input class="pr-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><div class="pr-list"></div>
+      <div class="cf-actions"><button type="button" class="cf-btn pr-no"></button><button type="button" class="cf-btn cf-yes pr-yes"></button></div></div>`;
+    document.body.appendChild(ov);
+    const close = () => { ov.querySelector('.pr-in').blur(); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); };
+    ov.addEventListener('click', e => {
+      if(e.target === ov || e.target.closest('.x-btn') || e.target.closest('.pr-no')){ close(); return; }
+      const l = e.target.closest('.pr-l'); if(l && !l.disabled){ ov.querySelectorAll('.pr-l').forEach(x => x.classList.toggle('on', x === l)); ov._lv = l.dataset.lv; lnPracShow(ov); return; }
+      if(e.target.closest('.pr-yes')){
+        const uks = ov._uks || []; if(!uks.length) return;
+        try{ localStorage.setItem(LS_PRAC, JSON.stringify({lv: ov._lv, txt: ov.querySelector('.pr-in').value.trim()})); }catch(e2){}
+        close(); lnRender(); lsStart({key: 'practice', practice: true, units: uks, lv: '', name: tx('Review practice')});
+      }
+    });
+    ov.querySelector('.pr-in').addEventListener('input', () => lnPracShow(ov));
+    ov.querySelector('.pr-in').addEventListener('keydown', e => { if(e.key === 'Enter') e.target.blur(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov.classList.contains('on')){ e.stopImmediatePropagation(); close(); } }, true);
+  }
+  const started = new Set(units.map(u => u.lv));
+  ov._lv = last && started.has(last.lv) ? last.lv : units[units.length - 1].lv;   // last time's level, or the one you are in
+  ov.querySelector('#prTitle').textContent = tx('Review practice');
+  ov.querySelector('.pr-sub').textContent = tx('Type the unit numbers, e.g. 3, 5-7');
+  ov.querySelector('.pr-no').textContent = tx('Cancel');
+  ov.querySelector('.pr-lvs').innerHTML = LN_LEVELS.map(lv => `<button type="button" class="pr-l${lv === ov._lv ? ' on' : ''}" data-lv="${lv}"${started.has(lv) ? '' : ' disabled'}>${lv}</button>`).join('');
+  const inp = ov.querySelector('.pr-in'); inp.value = last && last.lv === ov._lv ? last.txt : ''; inp.placeholder = tx('Unit numbers');
+  lnPracShow(ov);
+  ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+}
+// under the box: the title of each unit typed, to check it is the one meant (not begun yet / no such unit: shown, not used)
+function lnPracShow(ov){
+  const s = lnLoad(), list = lnList(), lv = ov._lv, xs = lnPracParse(lv, ov.querySelector('.pr-in').value, s, list);
+  ov._uks = xs.filter(x => x.u).map(x => x.u.uk);
+  ov.querySelector('.pr-list').innerHTML = xs.map(x => `<div class="pr-row${x.u ? '' : ' off'}"><b>${x.n}</b><span>${x.u ? esc(x.u.name)
+    : x.ok ? `${esc(lnList().find(l => l.lv === lv && l.ui === x.n - 1 && l.words)?.name || '')} · ${tx('not learnt yet')}` : tx('No such unit')}</span></div>`).join('');
+  const n = new Set(xs.filter(x => x.u).flatMap(x => x.u.words)).size, y = ov.querySelector('.pr-yes');
+  y.disabled = !n; y.textContent = n ? `${tx('Start')} · ${tx('{0} words', n)}` : tx('Start');
+}
 function lnRender(){
   const s = lnLoad(), list = lnList();
   const cur = list.findIndex(l => !s.done[l.key]);   // the first lesson not done: the one open now (all before it are done)
@@ -7587,7 +7678,7 @@ function lnRender(){
   let html = `<div class="ln-head"><div class="ln-top">
       <span class="ln-stat ln-allstars${starsGot >= list.length * 3 ? ' hot' : ''}" title="${escAttr(tx('Stars'))}">${lnIcon.star}<span>${starsGot}<span class="ln-tot">/${list.length * 3}</span></span></span>
       <span class="ln-stat ln-goal${today >= LN_GOAL ? ' hot' : ''}" title="${escAttr(tx('Daily goal'))}">${lnIcon.goal}<span>${Math.min(today, LN_GOAL)}/${LN_GOAL}</span></span>
-      <span class="ln-stat ln-streak${s.days[lnDay()] || s.kept[lnDay()] ? ' hot' : ''}" title="${escAttr(tx('Days in a row'))}">${lnIcon.flame}<span>${streak}</span></span>
+      <span class="ln-stat ln-streak${s.days[lnDay()] || s.kept[lnDay()] || s.prac[lnDay()] ? ' hot' : ''}" title="${escAttr(tx('Days in a row'))}">${lnIcon.flame}<span>${streak}</span></span>
       <button type="button" class="ln-reset" id="lnReset" title="${escAttr(tx('Reset progress'))}">${tx('Reset')}</button>
       ${cur >= 0 ? `<button type="button" class="ln-jump" id="lnJump">${tx('My unit')}</button>` : ''}
     </div>`;
@@ -7601,7 +7692,9 @@ function lnRender(){
     ? `<button type="button" class="ln-daily${lit}" id="lnDaily">${seal}<span class="ln-tx"><span class="ln-t">${tx('Daily review')} <span class="ln-ses">(${kept}/${kept + Math.ceil(due / LN_DAILY_N)})</span></span><span class="ln-s">${tx('{0} words to review today', due)}</span></span><span class="ln-go">${tx('Start')}</span></button>`
     : `<div class="ln-daily done${lit}">${seal}<span class="ln-tx"><span class="ln-t">${tx('Daily review')}</span><span class="ln-s">${tx('All caught up for today')}</span></span><span class="ln-r">${lnIcon.check}</span></div>`}</div>`;
   html += lnTimeline(s, list, cur);   // the road of medals: always on screen
-  html += due ? day + '</div>' : '</div>' + day;
+  // practice: the units you pick, over again (under the daily review, in the page)
+  const pk = lnPracPicked(s, list), prac = !learned ? '' : `<div class="ln-dayrow"><button type="button" class="ln-daily ln-prac" id="lnPrac"><span class="ln-seal" lang="zh-TW">練</span><span class="ln-tx"><span class="ln-t">${tx('Review practice')}</span><span class="ln-s">${pk && pk.uks.length ? `${pk.lv} · ${tx('Unit {0}', esc(pk.txt))}` : tx('Pick the units to go over')}</span></span><span class="ln-go">${tx('Pick')}</span></button></div>`;
+  html += due ? day + '</div>' + prac : '</div>' + day + prac;
   let lastLv = '', lastUnit = '', lessonNo = 0;
   const opened = lnOpenLoad(), curUk = cur >= 0 && !list[cur].test && !list[cur].exam && !list[cur].tryout ? list[cur].lv + '.' + list[cur].ui : '';
   // moved on to a new unit: it opens, even if it was closed with its arrow before
@@ -7812,6 +7905,7 @@ lnWrap.addEventListener('click', e => {
   const tp = e.target.closest('.ln-tl-p'); if(tp){ lnTimelineGo(tp.dataset.lv); return; }
   const uh = e.target.closest('.ln-unit[data-u]'); if(uh){ lnToggleUnit(uh); return; }
   if(e.target.closest('#lnDaily')){ lsStart({key: 'daily', daily: true, lv: '', name: tx('Daily review')}); return; }
+  if(e.target.closest('#lnPrac')){ lnPracOpen(); return; }
   const n = e.target.closest('.ln-node'); if(!n) return;
   const l = lnList()[+n.dataset.i];
   if(n.classList.contains('lock') && !l.test){ toast(tx('Finish the lesson before it first')); return; }   // a test is always open: pass it to skip ahead
@@ -8295,7 +8389,7 @@ Object.assign(ID_TEXT, {"Review": "Ulangan", "What does it mean?": "Apa artinya?
   "Back": "Kembali", "{0} questions": "{0} soal", "Practice again the words you missed most.": "Latihan lagi kata-kata yang paling sering salah.",
   "{0} questions from all the words of {1}. {2}% opens the next level.": "{0} soal dari semua kata {1}. Dapat {2}% untuk membuka level berikutnya.",
   "Tap to hear it again": "Ketuk untuk dengar lagi", "Tap {0} to hear it again": "Ketuk {0} untuk dengar lagi", "Pick your buddy": "Pilih temanmu", "+ {0} more": "+ {0} lagi", "Today’s goal reached!": "Target hari ini tercapai!", "{0} is open!": "{0} terbuka!",
-  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words to review today": "{0} kata perlu diulang hari ini", "All caught up for today": "Semua sudah diulang hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
+  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Review practice": "Latihan ulang", "Type the unit numbers, e.g. 3, 5-7": "Ketik nomor unit, misalnya 3, 5-7", "Unit numbers": "Nomor unit", "not learnt yet": "belum dipelajari", "No such unit": "Unit ini tidak ada", "Pick the units to go over": "Pilih unit yang mau diulang", "Pick": "Pilih", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words to review today": "{0} kata perlu diulang hari ini", "All caught up for today": "Semua sudah diulang hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
 lnIcon.review = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 9.5A8 8 0 0 0 5 7.6M4.5 14.5A8 8 0 0 0 19 16.4"/><path d="M5 3.5v4.3h4.3M19 20.5v-4.3h-4.3"/></svg>';
 const LN_PASS = .8, LN_TEST_N = 20, LN_LESSON_N = 15, LN_REVIEW_N = 12, LN_GROUP = '🎓';
 function lnEnsureGroup(){   // the group there once a lesson is done, and shown / hidden as the progress on this device says
@@ -8840,13 +8934,14 @@ function lsStart(l){
     lessonEl.classList.add('on'); lessonEl.setAttribute('aria-hidden', 'false');
     lsNext(); return;
   }
-  const mode = l.daily ? 'daily' : l.test ? 'test' : l.review ? 'review' : 'lesson';
+  const mode = l.daily ? 'daily' : l.practice ? 'practice' : l.test ? 'test' : l.review ? 'review' : 'lesson';
   let rows;
   if(mode === 'daily') rows = lnDue(s).slice(0, LN_DAILY_N).map(k => { const i = k.indexOf('|'); return lnRow(k.slice(i + 1), k.slice(0, i)); }).filter(Boolean);
+  else if(mode === 'practice') rows = lnPracRows(l.units || [], s);
   else rows = (l.test ? (LN_THEMES[l.lv] || []).flatMap(t => t[2]).filter(hz => !LN_VARIANT[hz]) : l.review ? lnReviewWords(l, s) : l.words).map(hz => lnRow(hz, l.lv)).filter(Boolean);
   if(!rows.length){ toast(tx('Nothing to review today')); return; }
   if(mode === 'test') rows = shuffle(rows.slice()).slice(0, LN_TEST_N);
-  const n = mode === 'test' ? LN_TEST_N : mode === 'review' ? LN_REVIEW_N : mode === 'daily' ? rows.length : Math.max(LN_LESSON_N, rows.length);
+  const n = mode === 'test' ? LN_TEST_N : mode === 'review' ? LN_REVIEW_N : mode === 'daily' ? rows.length : mode === 'practice' ? LN_DAILY_N : Math.max(LN_LESSON_N, rows.length);
   LS = {l, mode, intro: mode === 'lesson' ? rows : [], step: 0, qs: lsMakeQuestions(rows, n, mode, lnKnown(l, s)), qi: 0, right: 0, wrong: 0, firstTry: 0,
         missed: new Set(), seen: new Set(), answered: false, t0: Date.now()};
   unlockSpeech(); sfxWake();
@@ -9343,13 +9438,13 @@ function lsFinish(){
   let added = 0, note = '';
   if(passed){
     const first = !s.done[l.key];
-    if(mode !== 'daily'){ s.done[l.key] = 1; s.stars[l.key] = Math.max(s.stars[l.key] || 0, stars); }
+    if(mode !== 'daily' && mode !== 'practice'){ s.done[l.key] = 1; s.stars[l.key] = Math.max(s.stars[l.key] || 0, stars); }
     if(mode === 'lesson') LS.intro.forEach(r => { const k = lnKey(r); if(!s.srs[k]) s.srs[k] = [lnToday() + 1, 0]; });   // its words come back tomorrow
     const d = lnDay(), before = s.days[d] || 0;
-    if(mode !== 'daily') s.days[d] = before + 1; else s.kept[d] = (s.kept[d] || 0) + 1;   // a daily review keeps the streak alive, but the day's goal is for moving on
+    if(mode === 'daily') s.kept[d] = (s.kept[d] || 0) + 1; else if(mode === 'practice') s.prac[d] = (s.prac[d] || 0) + 1; else s.days[d] = before + 1;   // a daily review or practice keeps the streak alive, but the day's goal is for moving on
     lnSave(s); lnEnsureGroup();
     if(mode === 'lesson') added = lnAddToGroup(LS.intro.concat((LS.l.vars || []).map(hz => lnRow(hz, LS.l.lv)).filter(Boolean)));
-    if(mode !== 'daily' && before < LN_GOAL && before + 1 >= LN_GOAL) note = tx('Today’s goal reached!');
+    if(mode !== 'daily' && mode !== 'practice' && before < LN_GOAL && before + 1 >= LN_GOAL) note = tx('Today’s goal reached!');
     if(mode === 'test' && first){ const nx = LN_LEVELS[LN_LEVELS.indexOf(l.lv) + 1]; if(nx) note = tx('{0} is open!', nx); }
     if(mode === 'test'){   // skipped ahead: every lesson before the test counts as done; its words join the daily review, spread over two weeks
       const list = lnList(), t = lnToday(); let k = 0;
@@ -9359,9 +9454,9 @@ function lsFinish(){
     }
   }
   const secs = Math.round((Date.now() - LS.t0) / 1000), time = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-  const title = mode === 'test' ? (passed ? tx('Test passed!') : LS.out ? tx('Out of hearts') : tx('Not passed yet')) : mode === 'review' || mode === 'daily' ? tx('Review complete!') : tx('Lesson complete!');
+  const title = mode === 'test' ? (passed ? tx('Test passed!') : LS.out ? tx('Out of hearts') : tx('Not passed yet')) : mode === 'review' || mode === 'daily' || mode === 'practice' ? tx('Review complete!') : tx('Lesson complete!');
   if(!LS.out) lsBar.style.width = '100%';   // out of hearts: the bar stays where the test stopped
-  lsBody.innerHTML = `<div class="ls-res">${mode === 'daily' ? '' : lsStarsHTML(stars)}
+  lsBody.innerHTML = `<div class="ls-res">${mode === 'daily' || mode === 'practice' ? '' : lsStarsHTML(stars)}
     <div class="ls-rt">${title}</div>
     <div class="ls-nums"><div><b>${pct}%</b><span>${tx('Correct')}</span></div><div><b>${LS.wrong}</b><span>${tx('Mistakes')}</span></div><div><b>${time}</b><span>${tx('Time')}</span></div></div>
     ${!passed ? `<div class="ls-note">${LS.out ? tx('More than {0} mistakes: try again when you are ready.', lsHeartsMax() - 1) : tx('You need {0}% to pass.', LN_PASS * 100)}</div>` : ''}
@@ -9369,7 +9464,7 @@ function lsFinish(){
     ${note ? `<div class="ls-note hot">${esc(note)}</div>` : ''}
     ${LS.missed.size ? `<div class="ln-words ls-missed">${lsWordRows([...LS.missed], true)}</div>` : ''}</div>`;
   lsWordFit([...LS.missed]);
-  LS.stars = mode === 'daily' ? 1 : stars;   // the bear hops once for each star
+  LS.stars = mode === 'daily' || mode === 'practice' ? 1 : stars;   // the bear hops once for each star
   LS.mood = passed ? 'happy' : 'sad';
   LS.done = true; LS.answered = true;
   if(!passed){ lsSetGo(tx('Try again')); LS.retry = l; }
