@@ -849,8 +849,6 @@
   .ln-tl-p.here b{ color:var(--accent); }
   .ln-tl-p:active .md{ transform:scale(.9); }
   @media (hover:hover){ .ln-tl-p:hover .md{ transform:scale(1.08); } }
-  @keyframes lnFlash{ 0%,100%{ box-shadow:0 0 0 0 transparent; } 30%{ box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent); } }
-  .ln-node.ln-flash{ animation:lnFlash 1.1s ease 2; }
   .ln-top{ display:flex; align-items:center; gap:6px; padding:calc(14px + env(safe-area-inset-top,0px)) 0 12px; background:var(--bg); }
   .ln-stat{ display:flex; align-items:baseline; gap:4px; font-size:.85rem; color:var(--accent); font-variant-numeric:tabular-nums; }
   /* icon and number on one middle line, whatever the font: the icon sits on the text's baseline, lowered by half its height and raised by half the digits' height (.36em) */
@@ -7642,7 +7640,7 @@ function lnRender(){
   lnTlFit(); lnTlSpot();
 }
 // the road of medals, N1 to the last level: one per level test (taken any time, to skip ahead), coloured once earned,
-// the line filled up to where you are, the level on screen framed; a medal takes you down the path to its test
+// the line filled up to where you are, the level on screen framed; a medal takes you to its level's heading
 function lnTimeline(s, list, cur){
   const stops = list.map((l, i) => ({l, i})).filter(x => x.l.test);
   if(stops.length < 2) return '';
@@ -7655,16 +7653,15 @@ function lnTimeline(s, list, cur){
   }
   const pts = stops.map((x, k) => {
     const nm = tx('{0} test', x.l.lv), st = got(k) ? ' ok' : '';
-    return `<button type="button" class="ln-tl-p${st}" data-ti="${x.i}" data-lv="${x.l.lv}" style="left:calc(var(--tl-l) + (100% - var(--tl-l) - var(--tl-r)) * ${(k / n).toFixed(4)})" title="${escAttr(nm)}" aria-label="${escAttr(nm)}"><span class="md">${lnMedal(x.l.lv)}</span><b>${x.l.lv}</b></button>`;
+    return `<button type="button" class="ln-tl-p${st}" data-lv="${x.l.lv}" style="left:calc(var(--tl-l) + (100% - var(--tl-l) - var(--tl-r)) * ${(k / n).toFixed(4)})" title="${escAttr(nm)}" aria-label="${escAttr(nm)}"><span class="md">${lnMedal(x.l.lv)}</span><b>${x.l.lv}</b></button>`;
   }).join('');
   return `<div class="ln-tl"><div class="ln-tl-line"><i style="width:${(f * 100).toFixed(2)}%"></i></div>${pts}</div>`;
 }
-function lnTimelineGo(i){
-  const c = lnWrap.querySelector(`.ln-node[data-i="${i}"]`); if(!c) return;
-  const sh = c.closest('.ln-path.shut'); if(sh && sh.previousElementSibling) lnToggleUnit(sh.previousElementSibling);
-  const y = Math.max(0, learnEl.scrollTop + c.getBoundingClientRect().top - learnEl.getBoundingClientRect().top - learnEl.clientHeight / 2 + 30);
+function lnTimelineGo(lv){   // a medal: up or down to its level's heading, just under the top that stays
+  const h = lnWrap.querySelector(`.ln-lv[data-lv="${lv}"]`); if(!h) return;
+  const hd = lnWrap.querySelector('.ln-head'), top = hd ? hd.getBoundingClientRect().bottom : learnEl.getBoundingClientRect().top;
+  const y = Math.max(0, learnEl.scrollTop + h.getBoundingClientRect().top - top - 6);
   learnEl.scrollTo({top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-  c.classList.remove('ln-flash'); void c.offsetWidth; c.classList.add('ln-flash');
 }
 // the first and last medal centred over the daily review's seal and its Start (or ✓) when it is there
 function lnTlFit(){
@@ -7694,6 +7691,7 @@ function lnToggleUnit(h){
   const p = h.nextElementSibling; if(p && p.classList.contains('ln-path')) p.classList.toggle('shut', !open);
 }
 const learnEl = document.getElementById('learn'), lnWrap = document.getElementById('lnWrap');
+try{ document.fonts.ready.then(lnTlFit); }catch(e){}   // the Start button's width can change once the font is in
 let lnTlRaf = 0;
 learnEl.addEventListener('scroll', () => { if(!lnTlRaf) lnTlRaf = requestAnimationFrame(() => { lnTlRaf = 0; lnTlSpot(); }); }, {passive: true});
 // Learn lives to the left of the cards: swipe right to pull it in, swipe left to push it away. It follows the finger and
@@ -7815,7 +7813,7 @@ lnHint('open'); lnHint('xopen');
 lnWrap.addEventListener('click', e => {
   if(e.target.closest('#lnReset')){ lnReset(); return; }
   if(e.target.closest('#lnJump')){ lnJump(); return; }
-  const tp = e.target.closest('.ln-tl-p'); if(tp){ lnTimelineGo(tp.dataset.ti); return; }
+  const tp = e.target.closest('.ln-tl-p'); if(tp){ lnTimelineGo(tp.dataset.lv); return; }
   const uh = e.target.closest('.ln-unit[data-u]'); if(uh){ lnToggleUnit(uh); return; }
   if(e.target.closest('#lnDaily')){ lsStart({key: 'daily', daily: true, lv: '', name: tx('Daily review')}); return; }
   const n = e.target.closest('.ln-node'); if(!n) return;
