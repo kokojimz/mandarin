@@ -836,9 +836,8 @@
   .ln-ses{ font-variant-numeric:tabular-nums; }   /* the day's reviews: done / all, part of the title */   /* narrower next to the medal: the line may wrap, not be cut */
   .ln-head .ln-dayrow{ margin-bottom:8px; }
   .ln-tl{ position:relative; height:74px; margin:4px 0 6px; --tl-l:31px; --tl-r:31px; }   /* no box of its own; N1 centred over the daily review's seal, B2 as far in from the right (lnTlFit) */
-  .ln-tl-seg{ position:absolute; top:25px; height:3px; background:var(--border); overflow:hidden; }
-  .ln-tl-seg i{ display:block; height:100%; background:var(--accent); }
-  .ln-tl-seg.hl-a{ --a:5px; } .ln-tl-seg.hl-b{ --b:5px; }   /* next to the framed medal: out of its frame */
+  .ln-tl-line{ position:absolute; left:var(--tl-l); right:var(--tl-r); top:25px; height:3px; background:var(--border); overflow:hidden; }
+  .ln-tl-line i{ display:block; height:100%; background:var(--accent); }
   .ln-tl-p{ position:absolute; top:3px; width:50px; margin-left:-25px; padding:0; border:0; background:none; font:inherit; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; gap:7px; -webkit-tap-highlight-color:transparent; }
   .ln-tl-p .md{ width:42px; height:44px; display:grid; place-items:center; border-radius:11px; transition:transform .15s; }
@@ -846,7 +845,8 @@
   .ln-tl-p b{ font-size:11px; line-height:1; color:var(--sub); }
   .ln-tl-p:not(.ok) .md svg{ filter:grayscale(1); }
   .ln-tl-p.ok b{ color:var(--text); }
-  .ln-tl-p.here .md{ outline:1.5px solid var(--accent); outline-offset:2px; }   /* the line stops at the frame, not through it */
+  .ln-tl-p.here .md svg{ filter:drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 7px var(--accent)); }   /* the level on screen: an orange glow round it, as the buddy picked */
+  .ln-tl-p.here:not(.ok) .md svg{ filter:grayscale(1) drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 7px var(--accent)); }   /* the line stops at the frame, not through it */
   .ln-tl-p.here b{ color:var(--accent); }
   .ln-tl-p:active .md{ transform:scale(.9); }
   @media (hover:hover){ .ln-tl-p:hover .md{ transform:scale(1.08); } }
@@ -7640,7 +7640,7 @@ function lnRender(){
   lnTlFit(); lnTlSpot();
 }
 // the road of medals, N1 to the last level: one per level test (taken any time, to skip ahead), coloured once earned,
-// the line filled as far as the whole path is done, the level on screen framed; a medal takes you to its level's heading
+// the line filled as far as the whole path is done, the level on screen aglow; a medal takes you to its level's heading
 function lnTimeline(s, list, cur){
   const stops = list.map((l, i) => ({l, i})).filter(x => x.l.test);
   if(stops.length < 2) return '';
@@ -7651,11 +7651,7 @@ function lnTimeline(s, list, cur){
     const nm = tx('{0} test', x.l.lv), st = got(k) ? ' ok' : '';
     return `<button type="button" class="ln-tl-p${st}" data-lv="${x.l.lv}" style="left:calc(var(--tl-l) + (100% - var(--tl-l) - var(--tl-r)) * ${(k / n).toFixed(4)})" title="${escAttr(nm)}" aria-label="${escAttr(nm)}"><span class="md">${lnMedal(x.l.lv)}</span><b>${x.l.lv}</b></button>`;
   }).join('');
-  // the line: one piece between each two medals, tucked a little under them so it meets their edge (the framed one: it
-  // stops outside the frame, lnTlSpot), each piece filled its share
-  const span = '(100% - var(--tl-l) - var(--tl-r))';
-  const segs = stops.slice(1).map((x, k) => `<div class="ln-tl-seg" data-k="${k}" style="left:calc(var(--tl-l) + ${span} * ${(k / n).toFixed(4)} + 18px + var(--a, 0px));width:calc(${span} / ${n} - 36px - var(--a, 0px) - var(--b, 0px))"><i style="width:${(Math.min(1, Math.max(0, f * n - k)) * 100).toFixed(1)}%"></i></div>`).join('');
-  return `<div class="ln-tl">${segs}${pts}</div>`;
+  return `<div class="ln-tl"><div class="ln-tl-line"><i style="width:${(f * 100).toFixed(2)}%"></i></div>${pts}</div>`;
 }
 function lnTimelineGo(lv){   // a medal: up or down to its level's heading, just under the top that stays
   const h = lnWrap.querySelector(`.ln-lv[data-lv="${lv}"]`); if(!h) return;
@@ -7671,7 +7667,7 @@ function lnTlFit(){
   const m = (ra.left + ra.width / 2 - r.left).toFixed(1) + 'px';   // the same both sides: B2 as far from the right as N1 from the left
   tl.style.setProperty('--tl-l', m); tl.style.setProperty('--tl-r', m);
 }
-// which level the page shows now (its header passed under the sticky top, a third of the way down): its medal is framed
+// which level the page shows now (its header passed under the sticky top, a third of the way down): its medal glows
 function lnTlSpot(){
   const pts = lnWrap.querySelectorAll('.ln-tl-p'); if(!pts.length) return;
   const hd = lnWrap.querySelector('.ln-head'), top = hd ? hd.getBoundingClientRect().bottom : 0, bot = learnEl.getBoundingClientRect().bottom;
@@ -7679,8 +7675,6 @@ function lnTlSpot(){
   let lv = '';
   lnWrap.querySelectorAll('.ln-lv[data-lv]').forEach(h => { if(!lv || h.getBoundingClientRect().top <= y) lv = h.dataset.lv; });
   pts.forEach(p => p.classList.toggle('here', p.dataset.lv === lv));
-  const h = [...pts].findIndex(p => p.dataset.lv === lv);
-  lnWrap.querySelectorAll('.ln-tl-seg').forEach(g => { const k = +g.dataset.k; g.classList.toggle('hl-a', k === h); g.classList.toggle('hl-b', k + 1 === h); });
 }
 // which units are opened / closed with their arrow (kept in this browser; a unit never touched: open only if you are in it)
 const LS_LNOPEN = 'tocfl-learn-open-v1';
