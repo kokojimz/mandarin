@@ -842,7 +842,7 @@
   .ln-prset svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .ln-prset:active{ opacity:.6; }
   .ln-prac .ln-go:disabled{ opacity:.4; cursor:default; }   /* no units picked yet */
-  .pr-card{ max-height:min(86vh, 640px); display:flex; flex-direction:column; }
+  .confirm-card.pr-card{ max-height:min(86vh, 640px, 100%); display:flex; flex-direction:column; }   /* 100%: never taller than the space above the keyboard */
   .pr-sub{ margin:4px 0 12px; }
   .pr-lvs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:10px; }
   .pr-l{ height:34px; padding:0; border-radius:9px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
@@ -7654,7 +7654,7 @@ function lnPracOpen(){
       <div class="pr-hint" aria-live="polite"></div><div class="pr-msg" aria-live="polite"></div><div class="pr-list"></div>
       <div class="cf-actions"><button type="button" class="cf-btn pr-no"></button><button type="button" class="cf-btn cf-yes pr-yes"></button></div></div>`;
     document.body.appendChild(ov);
-    const close = () => { ov.querySelector('.pr-in').blur(); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); };
+    const close = () => { ov.querySelector('.pr-in').blur(); ov.style.top = ov.style.height = ov.style.bottom = ''; ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); };
     const add = () => {
       const inp = ov.querySelector('.pr-in'), xs = lnPracParse(ov._lv, inp.value, lnLoad(), lnList()), msg = ov.querySelector('.pr-msg');
       if(!xs.length){ inp.focus(); return; }
@@ -7665,11 +7665,11 @@ function lnPracOpen(){
       if(good.length){ const r = ov.querySelector(`.pr-row[data-u="${good[good.length - 1].u.uk}"]`); if(r) r.scrollIntoView({block: 'nearest'}); }
     };
     ov.addEventListener('click', e => {
-      if(e.target === ov || e.target.closest('.x-btn') || e.target.closest('.pr-no')){ close(); return; }
+      if((e.target === ov && ov._down === ov) || e.target.closest('.x-btn') || e.target.closest('.pr-no')){ close(); return; }   // the backdrop: only a tap that began there (the keyboard going away can move the dialog under the finger)
       const l = e.target.closest('.pr-l'); if(l && !l.disabled){   // each level has its own box: what was typed stays with its level
         const inp = ov.querySelector('.pr-in'); ov._txt[ov._lv] = inp.value;
         ov.querySelectorAll('.pr-l').forEach(x => x.classList.toggle('on', x === l)); ov._lv = l.dataset.lv; inp.value = ov._txt[ov._lv] || '';
-        ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); return; }
+        ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); if(ov._kb) inp.focus({preventScroll: true}); return; }
       const h = e.target.closest('.pr-hadd:not(:disabled), .pr-h[data-u]:not(.off)'); if(h && !ov._uks.includes(h.dataset.u)){ ov._uks.push(h.dataset.u); lnPracHint(ov); lnPracShow(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }   // one of them: just that one, the rest stay typed
       const rm = e.target.closest('.pr-rm'); if(rm){ ov._uks = ov._uks.filter(k => k !== rm.dataset.u); lnPracHint(ov); lnPracShow(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }
       if(e.target.closest('.pr-yes')){
@@ -7681,14 +7681,24 @@ function lnPracOpen(){
     // + and ✕ keep the keyboard up (the box keeps its focus); a tap anywhere else in the dialog puts it away
     ov.addEventListener('pointerdown', e => {
       const inp = ov.querySelector('.pr-in');
+      ov._down = e.target;
       if(e.target === inp) return;
       ov._kb = document.activeElement === inp;   // was typing: + / ✕ give the focus back (a phone may still move it)
-      if(e.target.closest('.pr-hadd, .pr-rm, .pr-h[data-u]')){ if(ov._kb) e.preventDefault(); return; }
+      if(e.target.closest('.pr-hadd, .pr-rm, .pr-h[data-u], .pr-l')){ if(ov._kb) e.preventDefault(); return; }
       if(document.activeElement === inp) inp.blur();
     });
-    ov.addEventListener('mousedown', e => { if(e.target.closest('.pr-hadd, .pr-rm, .pr-h[data-u]') && document.activeElement === ov.querySelector('.pr-in')) e.preventDefault(); });
+    ov.addEventListener('mousedown', e => { if(e.target.closest('.pr-hadd, .pr-rm, .pr-h[data-u], .pr-l') && document.activeElement === ov.querySelector('.pr-in')) e.preventDefault(); });
     ov.querySelector('.pr-in').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } });
     ov.querySelector('.pr-in').addEventListener('input', () => { ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); });
+    const vv = window.visualViewport;
+    if(vv){   // keep the dialog in the part of the screen the keyboard leaves
+      const fit = () => {
+        if(!ov.classList.contains('on')) return;
+        const kb = window.innerHeight - vv.height > 80;   // the keyboard is up
+        ov.style.top = kb ? vv.offsetTop + 'px' : ''; ov.style.height = kb ? vv.height + 'px' : ''; ov.style.bottom = kb ? 'auto' : '';
+      };
+      vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); ov._fit = fit;
+    }
     document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov.classList.contains('on')){ e.stopImmediatePropagation(); close(); } }, true);
   }
   const started = new Set(units.map(u => u.lv));
@@ -7704,6 +7714,7 @@ function lnPracOpen(){
   ov.querySelector('.pr-msg').textContent = '';
   lnPracHint(ov); lnPracShow(ov);
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+  if(ov._fit) ov._fit();
 }
 // while typing: the title of each number typed, each with + to add it (off once it is in)
 function lnPracHint(ov){
