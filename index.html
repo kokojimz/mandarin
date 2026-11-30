@@ -493,7 +493,7 @@
   /* the portal to Learn mode: a glowing round door at the right of the footer (and back, at the end of the path) */
   #learn{ position:fixed; inset:0; z-index:50; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
     visibility:hidden; transform:translate3d(-100%,0,0); will-change:transform; }   /* (no shadow at its edge; the cards under it darken: #lnShade) */
-  #learn.anim{ transition:transform .34s cubic-bezier(.22,.8,.24,1); }
+  #learn.anim, #lesson.anim{ transition:transform .34s cubic-bezier(.22,.8,.24,1); }   /* a lesson open slides with Learn (to look a word up in the cards, and back) */
   #learn.still, #exam.still{ will-change:auto; }
   /* a phone: no scrollbar of their own (iPhone kept a scrollbar's room on the right, a little narrower, until a tap) */
   @media (hover:none) and (pointer:coarse){ #learn, #exam{ scrollbar-width:none; } #learn::-webkit-scrollbar, #exam::-webkit-scrollbar{ display:none; width:0; height:0; } }
@@ -501,7 +501,7 @@
   @media (hover:none) and (pointer:coarse){ html, body{ scrollbar-width:none; } html::-webkit-scrollbar, body::-webkit-scrollbar{ display:none; width:0; height:0; } }
   #lnShade{ position:fixed; inset:0; z-index:49; background:#000; opacity:0; visibility:hidden; pointer-events:none; }
   #lnShade.anim{ transition:opacity .34s cubic-bezier(.22,.8,.24,1); }
-  @media (prefers-reduced-motion:reduce){ #learn.anim, #lnShade.anim{ transition-duration:.01s; } }
+  @media (prefers-reduced-motion:reduce){ #learn.anim, #lesson.anim, #lnShade.anim{ transition-duration:.01s; } }
   /* the TOCFL reading test: to the right of the cards (swipe left), practice with explanations and an adaptive simulation */
   #exam{ position:fixed; inset:0; z-index:50; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
     visibility:hidden; transform:translate3d(100%,0,0); will-change:transform; }
@@ -7847,6 +7847,8 @@ function lnSetPos(p, anim){
   learnEl.style.transform = `translate3d(${(lnPos - 1) * 100}%,0,0)`;
   lnShade.style.opacity = (lnPos * .45).toFixed(3);
   lnShade.style.visibility = learnEl.style.visibility = lnPos > 0 || anim ? 'visible' : '';   // sliding out: seen until it is gone
+  lessonEl.classList.toggle('anim', !!anim);   // a lesson open goes along with it
+  lessonEl.style.transform = lnPos >= 1 ? '' : learnEl.style.transform; lessonEl.style.visibility = lnPos > 0 || anim ? '' : 'hidden';
 }
 function lnScrollToCur(){
   let c = lnWrap.querySelector('.ln-node.cur');   // the lesson open now, in the middle
@@ -7867,13 +7869,17 @@ function lnSettle(open){
   learnEl.classList.toggle('on', open);
   learnEl.setAttribute('aria-hidden', open ? 'false' : 'true');
   document.body.classList.toggle('learn-on', open);
-  lnAnimT = setTimeout(() => { learnEl.classList.remove('anim'); lnShade.classList.remove('anim'); if(!open) lnSetPos(0); else lnStill(learnEl); }, 360);
+  if(lessonEl.classList.contains('on')){   // a lesson open goes with Learn: hidden to screen readers, and its text box lets go (no typing into it from the cards)
+    lessonEl.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if(!open && lessonEl.contains(document.activeElement)) document.activeElement.blur();
+  }
+  lnAnimT = setTimeout(() => { learnEl.classList.remove('anim'); lnShade.classList.remove('anim'); lessonEl.classList.remove('anim'); if(!open) lnSetPos(0); else lnStill(learnEl); }, 360);
 }
 function openLearn(){ if(!learnEl.classList.contains('on') && lnPos === 0) lnShow(); lnSettle(true); lnHint('back'); }
 function closeLearn(){ lnSettle(false); }
-// may a swipe start now? Not over a dialog, a card's details, a lesson, the quiz, or a text box
+// may a swipe start now? Not over a dialog, a card's details, the TOCFL test, the quiz, or a text box (a lesson: yes, it goes with Learn)
 function lnCanSwipe(t){
-  if(lessonEl.classList.contains('on') || xmRun.classList.contains('on') || document.querySelector('.confirm-overlay.on, #peek.on, #formOverlay.on')) return false;
+  if(xmRun.classList.contains('on') || document.querySelector('.confirm-overlay.on, #peek.on, #formOverlay.on')) return false;
   const fv = document.getElementById('phFullView'); if(fv && fv.offsetParent) return false;
   return !(t && t.closest && t.closest('input, textarea, [contenteditable], .ls-bank, .xr-table'));
 }
@@ -9556,7 +9562,7 @@ function lsQuit(){
 }
 lessonEl.querySelector('#lsClose').onclick = lsQuit;
 document.addEventListener('keydown', e => {
-  if(!lessonEl.classList.contains('on') || cfOverlay.classList.contains('on')) return;
+  if(!lessonEl.classList.contains('on') || !learnEl.classList.contains('on') || cfOverlay.classList.contains('on')) return;   // (Learn swiped away: the keys are the cards')
   if(e.key === 'Escape'){ e.preventDefault(); lsQuit(); return; }
   if(e.key === 'Enter' && !lsGo.disabled){ e.preventDefault(); lsGo.click(); return; }
   const n = +e.key; if(n >= 1 && n <= 4){ const b = lsBody.querySelectorAll('.ls-opt')[n - 1]; if(b && !b.disabled) b.click(); }
