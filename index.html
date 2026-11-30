@@ -66,8 +66,8 @@
   #levelBar button .gname{ max-width:10em; overflow:hidden; text-overflow:ellipsis; }
   #levelBar button.add-pill{ width:30px; padding:0; border:none; background:transparent; box-shadow:none; color:var(--text); }
   /* round "+" icon (new group) */
-  .ic-plus{ width:20px; height:20px; display:inline-block; flex:none; line-height:0; }
-  .ic-plus svg{ display:block; width:20px; height:20px; }
+  .ic-plus{ width:24px; height:24px; display:grid; place-items:center; flex:none; line-height:0; border-radius:6px; background:var(--border); }   /* + in a little square, like Latihan ulang */
+  .ic-plus svg{ display:block; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
   #levelBar button.add-pill:hover, #levelBar button.add-pill:active{ background:transparent; border:none; opacity:.7; }
   .card.add-tile{
     background:transparent; border:1.5px dashed var(--border); color:var(--text);
@@ -855,17 +855,15 @@
   .pr-h{ display:flex; align-items:center; gap:10px; padding:6px 8px; font-size:.88rem; text-align:left; cursor:pointer; }
   .pr-h b{ flex:none; min-width:42px; color:var(--accent); white-space:nowrap; }
   .pr-h span{ flex:1; min-width:0; }
-  .pr-hadd{ flex:none; width:24px; height:24px; border:0; background:none; color:var(--sub); padding:0; cursor:pointer; display:grid; place-items:center; }   /* plain, as the list's ✕ */
-  .pr-hadd svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+  .pr-hadd, .pr-rm{ flex:none; width:24px; height:24px; margin:0; padding:0; border:0; border-radius:6px; background:var(--border); color:var(--text); cursor:pointer; display:grid; place-items:center; }   /* + and ✕: the same little square */
+  .pr-hadd svg, .pr-rm svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
   .pr-hadd:disabled{ opacity:.35; cursor:default; }   /* added already */
   .pr-h.off{ background:none; cursor:default; } .pr-h.off b, .pr-h.off span{ opacity:.5; } .pr-h.off b{ color:var(--sub); }
   .pr-msg{ min-height:1.1em; margin:5px 2px 0; font-size:.8rem; color:#e0524a; text-align:left; }
   .pr-list{ flex:1; min-height:0; overflow-y:auto; margin:4px 0 2px; }
-  .pr-row{ display:flex; align-items:center; gap:10px; padding:6px 8px; border-bottom:1px solid var(--border); font-size:.88rem; text-align:left; }   /* the same columns as the hints above */
-  .pr-row:last-child{ border-bottom:0; }
+  .pr-row{ display:flex; align-items:center; gap:10px; padding:6px 8px; font-size:.88rem; text-align:left; }   /* the same columns as the hints above */
   .pr-row b{ flex:none; min-width:42px; color:var(--accent); white-space:nowrap; }
   .pr-row span{ flex:1; min-width:0; text-align:left; }
-  .pr-rm{ flex:none; width:24px; height:24px; border:0; background:none; color:var(--sub); font:inherit; font-size:.9rem; padding:0; cursor:pointer; display:grid; place-items:center; }
   .pr-yes:disabled{ opacity:.45; cursor:default; }
   .ln-tl{ position:relative; height:74px; margin:4px 0 6px; --tl-l:31px; --tl-r:31px; }   /* no box of its own; N1 centred over the daily review's seal, B2 as far in from the right (lnTlFit) */
   .ln-tl-line{ position:absolute; left:var(--tl-l); right:var(--tl-r); top:25px; height:3px; background:var(--border); overflow:hidden; }
@@ -2281,7 +2279,7 @@ function buildBar(){
 }
 // shared icons (vector, so they stay sharp on every screen)
 // round "+": one path, a filled circle with the sign cut out (even-odd). No SVG <mask>: some Android browsers drop masks and show only the circle
-const PLUS_ICON = '<span class="ic-plus"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20zM9 5.6a1 1 0 0 1 2 0V9h3.4a1 1 0 0 1 0 2H11v3.4a1 1 0 0 1-2 0V11H5.6a1 1 0 0 1 0-2H9z"/></svg></span>';
+const PLUS_ICON = '<span class="ic-plus"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span>';   // the same little square + as Latihan ulang's
 const CHECK_ICON = '<span class="gp-check" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M1.6 5.3l2.2 2.2 4.6-4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>';
 // line icons (bookmark, star, info) share one look: same 24-unit box, same stroke on screen at every size
 const ICON_PATH = {bm:'M6.5 3.2h11v17.6L12 16.6l-5.5 4.2z', star:'M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.38L12 17.05l-5.69 3.18 1.27-6.38-4.78-4.4 6.45-.75z'};
@@ -7701,13 +7699,13 @@ function lnPracHint(ov){
     const name = x.u ? x.u.name : (ov._list.find(l => l.lv === lv && l.ui === x.n - 1 && l.words) || {}).name || '';
     const why = x.u ? '' : ` · ${tx('not learnt yet')}`;   // added already: its + is off
     const can = x.u && !ov._uks.includes(x.u.uk);
-    return `<div class="pr-h${can ? '' : ' off'}"${x.u ? ` data-u="${x.u.uk}"` : ''}><b>${lv} ${x.n}</b><span>${esc(name)}${why}</span>${x.u ? `<button type="button" class="pr-hadd" data-u="${x.u.uk}"${can ? '' : ' disabled'} aria-label="${escAttr(tx('Add') + ' ' + lv + ' ' + x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg></button>` : ''}</div>`;
+    return `<div class="pr-h${can ? '' : ' off'}"${x.u ? ` data-u="${x.u.uk}"` : ''}><b>${lv} ${x.n}</b><span>${esc(name)}${why}</span>${x.u ? `<button type="button" class="pr-hadd" data-u="${x.u.uk}"${can ? '' : ' disabled'} aria-label="${escAttr(tx('Add') + ' ' + lv + ' ' + x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>`;
   }).join('');
 }
 // the units added, each with its title (to check it is the one meant) and ✕ to take it out
 function lnPracShow(ov){
   const by = new Map(lnPracUnits(lnLoad(), lnList()).map(u => [u.uk, u])), us = ov._uks.map(k => by.get(k)).filter(Boolean);
-  ov.querySelector('.pr-list').innerHTML = us.map(u => `<div class="pr-row" data-u="${u.uk}"><b>${u.lv} ${u.ui + 1}</b><span>${esc(u.name)}</span><button type="button" class="pr-rm" data-u="${u.uk}" aria-label="${escAttr(tx('Remove'))}">✕</button></div>`).join('');
+  ov.querySelector('.pr-list').innerHTML = us.map(u => `<div class="pr-row" data-u="${u.uk}"><b>${u.lv} ${u.ui + 1}</b><span>${esc(u.name)}</span><button type="button" class="pr-rm" data-u="${u.uk}" aria-label="${escAttr(tx('Remove'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>`).join('');
   const n = new Set(us.flatMap(u => u.words.map(w => u.lv + '|' + w))).size, y = ov.querySelector('.pr-yes');
   y.disabled = !n; y.textContent = n ? `${tx('Start')} · ${tx('{0} words', n)}` : tx('Start');
 }
