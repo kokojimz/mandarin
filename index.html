@@ -842,7 +842,7 @@
   .ln-prset svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .ln-prset:active{ opacity:.6; }
   .ln-prac .ln-go:disabled{ opacity:.4; cursor:default; }   /* no units picked yet */
-  .confirm-card.pr-card{ max-height:min(86vh, 640px, 100%); display:flex; flex-direction:column; }   /* 100%: never taller than the space above the keyboard */
+  .pr-card{ max-height:min(86vh, 640px); display:flex; flex-direction:column; }
   .pr-sub{ margin:4px 0 12px; }
   .pr-lvs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:10px; }
   .pr-l{ height:34px; padding:0; border-radius:9px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
@@ -7654,7 +7654,7 @@ function lnPracOpen(){
       <div class="pr-hint" aria-live="polite"></div><div class="pr-msg" aria-live="polite"></div><div class="pr-list"></div>
       <div class="cf-actions"><button type="button" class="cf-btn pr-no"></button><button type="button" class="cf-btn cf-yes pr-yes"></button></div></div>`;
     document.body.appendChild(ov);
-    const close = () => { ov.querySelector('.pr-in').blur(); ov.style.top = ov.style.height = ov.style.bottom = ''; ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); };
+    const close = () => { ov.querySelector('.pr-in').blur(); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); };
     const add = () => {
       const inp = ov.querySelector('.pr-in'), xs = lnPracParse(ov._lv, inp.value, lnLoad(), lnList()), msg = ov.querySelector('.pr-msg');
       if(!xs.length){ inp.focus(); return; }
@@ -7690,15 +7690,6 @@ function lnPracOpen(){
     ov.addEventListener('mousedown', e => { if(e.target.closest('.pr-hadd, .pr-rm, .pr-h[data-u], .pr-l') && document.activeElement === ov.querySelector('.pr-in')) e.preventDefault(); });
     ov.querySelector('.pr-in').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } });
     ov.querySelector('.pr-in').addEventListener('input', () => { ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); });
-    const vv = window.visualViewport;
-    if(vv){   // keep the dialog in the part of the screen the keyboard leaves
-      const fit = () => {
-        if(!ov.classList.contains('on')) return;
-        const kb = window.innerHeight - vv.height > 80;   // the keyboard is up
-        ov.style.top = kb ? vv.offsetTop + 'px' : ''; ov.style.height = kb ? vv.height + 'px' : ''; ov.style.bottom = kb ? 'auto' : '';
-      };
-      vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); ov._fit = fit;
-    }
     document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov.classList.contains('on')){ e.stopImmediatePropagation(); close(); } }, true);
   }
   const started = new Set(units.map(u => u.lv));
@@ -7714,7 +7705,6 @@ function lnPracOpen(){
   ov.querySelector('.pr-msg').textContent = '';
   lnPracHint(ov); lnPracShow(ov);
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
-  if(ov._fit) ov._fit();
 }
 // while typing: the title of each number typed, each with + to add it (off once it is in)
 function lnPracHint(ov){
