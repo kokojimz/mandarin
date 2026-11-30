@@ -842,7 +842,7 @@
   .ln-prset svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .ln-prset:active{ opacity:.6; }
   .ln-prac .ln-go:disabled{ opacity:.4; cursor:default; }   /* no units picked yet */
-  .confirm-card.pr-card{ height:var(--dlg-h); display:flex; flex-direction:column; overflow:hidden; }   /* a fixed size (the app's dialog height): only the list of units added scrolls */
+  .confirm-card.pr-card{ width:min(100%, var(--dlg-m)); height:min(664px, var(--dlg-h)); display:flex; flex-direction:column; overflow:hidden; }   /* a fixed size, the same as Settings (664px tall); only the list of units added scrolls */
   .pr-sub{ margin:4px 0 12px; }
   .pr-lvs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:10px; }
   .pr-l{ height:34px; padding:0; border-radius:9px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
