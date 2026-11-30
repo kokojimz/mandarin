@@ -843,6 +843,7 @@
   .ln-prset:active{ opacity:.6; }
   .ln-prac .ln-go:disabled{ opacity:.4; cursor:default; }   /* no units picked yet */
   .confirm-card.pr-card{ width:min(100%, var(--dlg-m)); height:min(664px, var(--dlg-h)); display:flex; flex-direction:column; overflow:hidden; }   /* a fixed size, the same as Settings (664px tall); only the list of units added scrolls */
+  .pr-card .x-close{ align-self:flex-end; }   /* a flex column: float:right doesn't work, so the ✕ goes right like this */
   .pr-sub{ margin:4px 0 12px; }
   .pr-lvs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:10px; }
   .pr-l{ height:34px; padding:0; border-radius:9px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
@@ -7635,11 +7636,11 @@ function lnPracParse(lv, txt, s, list){
   });
   return nums.filter(n => n >= 1 && n <= max).map(n => ({n, ok: true, u: have.get(lv + '.' + (n - 1)) || null}));   // a number past the level's units: left out
 }
-function lnPracRows(uks, s){   // up to 20 words of those units: the most missed, then the least sure in the daily review, a little shuffled
+function lnPracRows(uks, s){   // every word of those units (more units, more questions): the most missed first, then the least sure in the daily review, a little shuffled
   const pick = new Set(uks), seen = new Set(), rows = [];
   lnPracUnits(s, lnList()).filter(u => pick.has(u.uk)).forEach(u => u.words.forEach(hz => { const r = lnRow(hz, u.lv); if(r && !seen.has(lnKey(r))){ seen.add(lnKey(r)); rows.push(r); } }));
   const score = r => { const k = lnKey(r), v = s.srs[k]; return (s.miss[k] || 0) * 3 - (v ? v[1] : 0) + Math.random() * 2; };
-  return rows.map(r => [score(r), r]).sort((a, b) => b[0] - a[0]).slice(0, LN_DAILY_N).map(x => x[1]);
+  return rows.map(r => [score(r), r]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
 // practice: pick a level, type a unit number, Add; one by one (any levels), each shown with its title to check it
 function lnPracOpen(){
@@ -7666,16 +7667,14 @@ function lnPracOpen(){
     };
     ov.addEventListener('click', e => {
       if((e.target === ov && ov._down === ov) || e.target.closest('.x-btn') || e.target.closest('.pr-no')){ close(); return; }   // the backdrop: only a tap that began there (the keyboard going away can move the dialog under the finger)
-      const l = e.target.closest('.pr-l'); if(l && !l.disabled){   // each level has its own box: what was typed stays with its level
-        const inp = ov.querySelector('.pr-in'); ov._txt[ov._lv] = inp.value;
-        ov.querySelectorAll('.pr-l').forEach(x => x.classList.toggle('on', x === l)); ov._lv = l.dataset.lv; inp.value = ov._txt[ov._lv] || '';
-        ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); if(ov._kb) inp.focus({preventScroll: true}); return; }
-      const h = e.target.closest('.pr-hadd:not(:disabled), .pr-h[data-u]:not(.off)'); if(h && !ov._uks.includes(h.dataset.u)){ ov._uks.push(h.dataset.u); lnPracHint(ov); lnPracShow(ov); lnPracEnd(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }   // one of them: just that one, the rest stay typed
+      const l = e.target.closest('.pr-l'); if(l && !l.disabled){   // one box for all levels: what is typed is read in the level picked
+        ov.querySelectorAll('.pr-l').forEach(x => x.classList.toggle('on', x === l)); ov._lv = l.dataset.lv;
+        ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }
+      const h = e.target.closest('.pr-hadd:not(:disabled), .pr-h[data-u]:not(.off)'); if(h && !ov._uks.includes(h.dataset.u)){ ov._uks.push(h.dataset.u); ov.querySelector('.pr-in').value = ''; ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); lnPracShow(ov); lnPracEnd(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }   // added: the box empties, ready for the next
       const rm = e.target.closest('.pr-rm'); if(rm){ ov._uks = ov._uks.filter(k => k !== rm.dataset.u); lnPracHint(ov); lnPracShow(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }
       if(e.target.closest('.pr-yes')){
-        const uks = ov._uks.slice(); if(!uks.length) return;
-        try{ localStorage.setItem(LS_PRAC, JSON.stringify(uks)); }catch(e2){}
-        close(); lnRender(); lsStart({key: 'practice', practice: true, units: uks, lv: '', name: tx('Review practice')});
+        try{ localStorage.setItem(LS_PRAC, JSON.stringify(ov._uks)); }catch(e2){}   // Save only: the card's Start starts (none left: its Start goes off)
+        close(); lnRender();
       }
     });
     // + and ✕ keep the keyboard up (the box keeps its focus); a tap anywhere else in the dialog puts it away
@@ -7695,10 +7694,9 @@ function lnPracOpen(){
   const started = new Set(units.map(u => u.lv));
   ov._s = s; ov._list = list;
   ov._uks = lnPracPicked(s, list);   // last time's units, to keep or take out
-  ov._txt = {};   // what is typed in each level's box
   ov._lv = units[units.length - 1].lv;   // the level you are in
   ov.querySelector('#prTitle').textContent = tx('Review practice');
-  ov.querySelector('.pr-sub').textContent = tx('Type the units to go over: 20 questions, the words you miss most first.');
+  ov.querySelector('.pr-sub').textContent = tx('Type the units to go over: all their words, the ones you miss most first.');
   ov.querySelector('.pr-no').textContent = tx('Cancel');
   ov.querySelector('.pr-lvs').innerHTML = LN_LEVELS.map(lv => `<button type="button" class="pr-l${lv === ov._lv ? ' on' : ''}" data-lv="${lv}"${started.has(lv) ? '' : ' disabled'}>${lv}</button>`).join('');
   const inp = ov.querySelector('.pr-in'); inp.value = ''; inp.placeholder = tx('Unit number');
@@ -7722,8 +7720,7 @@ function lnPracHint(ov){
 function lnPracShow(ov){
   const by = new Map(lnPracUnits(lnLoad(), lnList()).map(u => [u.uk, u])), us = ov._uks.map(k => by.get(k)).filter(Boolean);
   ov.querySelector('.pr-list').innerHTML = us.map(u => `<div class="pr-row" data-u="${u.uk}"><b>${u.lv} ${u.ui + 1}</b><span>${esc(u.name)}</span><button type="button" class="pr-rm" data-u="${u.uk}" aria-label="${escAttr(tx('Remove'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>`).join('');
-  const n = new Set(us.flatMap(u => u.words.map(w => u.lv + '|' + w))).size, y = ov.querySelector('.pr-yes');
-  y.disabled = !n; y.textContent = n ? `${tx('Start')} · ${tx('{0} words', n)}` : tx('Start');
+  ov.querySelector('.pr-yes').textContent = tx('Save');
 }
 function lnRender(){
   const s = lnLoad(), list = lnList();
@@ -7803,7 +7800,7 @@ function lnTimeline(s, list, cur){
 function lnTimelineGo(lv){   // a medal: up or down to its level's heading, just under the top that stays
   const h = lnWrap.querySelector(`.ln-lv[data-lv="${lv}"]`); if(!h) return;
   const hd = lnWrap.querySelector('.ln-head'), top = hd ? hd.getBoundingClientRect().bottom : learnEl.getBoundingClientRect().top;
-  const y = Math.max(0, learnEl.scrollTop + h.getBoundingClientRect().top - top - 6);
+  const y = lv === LN_LEVELS[0] ? 0 : Math.max(0, learnEl.scrollTop + h.getBoundingClientRect().top - top - 6);   // N1: all the way to the top
   learnEl.scrollTo({top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 // the first medal centred over the daily review's seal (when it is there), the last as far in from the right
@@ -8444,7 +8441,7 @@ Object.assign(ID_TEXT, {"Review": "Ulangan", "What does it mean?": "Apa artinya?
   "Back": "Kembali", "{0} questions": "{0} soal", "Practice again the words you missed most.": "Latihan lagi kata-kata yang paling sering salah.",
   "{0} questions from all the words of {1}. {2}% opens the next level.": "{0} soal dari semua kata {1}. Dapat {2}% untuk membuka level berikutnya.",
   "Tap to hear it again": "Ketuk untuk dengar lagi", "Tap {0} to hear it again": "Ketuk {0} untuk dengar lagi", "Pick your buddy": "Pilih temanmu", "+ {0} more": "+ {0} lagi", "Today’s goal reached!": "Target hari ini tercapai!", "{0} is open!": "{0} terbuka!",
-  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Review practice": "Latihan ulang", "Choose units": "Pilih unit", "Type the units to go over: 20 questions, the words you miss most first.": "Ketik unit yang mau diulang: 20 soal, kata yang paling sering salah duluan.", "Unit number": "Nomor unit", "{0} units picked": "{0} unit dipilih", "not learnt yet": "belum dipelajari", "Pick the units to go over": "Pilih unit yang mau diulang", "Pick": "Pilih", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words to review today": "{0} kata perlu diulang hari ini", "All caught up for today": "Semua sudah diulang hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
+  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Review practice": "Latihan ulang", "Choose units": "Pilih unit", "Type the units to go over: all their words, the ones you miss most first.": "Ketik unit yang mau diulang: semua katanya, yang paling sering salah duluan.", "Unit number": "Nomor unit", "{0} units picked": "{0} unit dipilih", "not learnt yet": "belum dipelajari", "Pick the units to go over": "Pilih unit yang mau diulang", "Pick": "Pilih", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words to review today": "{0} kata perlu diulang hari ini", "All caught up for today": "Semua sudah diulang hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
 lnIcon.review = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 9.5A8 8 0 0 0 5 7.6M4.5 14.5A8 8 0 0 0 19 16.4"/><path d="M5 3.5v4.3h4.3M19 20.5v-4.3h-4.3"/></svg>';
 const LN_PASS = .8, LN_TEST_N = 20, LN_LESSON_N = 15, LN_REVIEW_N = 12, LN_GROUP = '🎓';
 function lnEnsureGroup(){   // the group there once a lesson is done, and shown / hidden as the progress on this device says
@@ -8746,7 +8743,7 @@ function lsMakeQuestions(rows, n, mode, known){
   const want = mode === 'lesson' ? 4 : mode === 'test' ? 8 : mode === 'review' ? 4 : Math.round(rows.length * .35);
   const sent = [];
   for(const r of shuffle(rows.slice())){ if(sent.length >= want) break; const p = lnPickSentence(r, known); if(p) sent.push(lsSentQ(r, p)); }
-  if(mode === 'daily'){   // each word once: a sentence when it has one, else a word question
+  if(mode === 'daily' || mode === 'practice'){   // each word once: a sentence when it has one, else a word question
     const has = new Set(sent.map(q => q.r));
     return shuffle(sent.concat(lsWordQs(rows.filter(r => !has.has(r)), rows.filter(r => !has.has(r)).length)));
   }
@@ -8996,7 +8993,7 @@ function lsStart(l){
   else rows = (l.test ? (LN_THEMES[l.lv] || []).flatMap(t => t[2]).filter(hz => !LN_VARIANT[hz]) : l.review ? lnReviewWords(l, s) : l.words).map(hz => lnRow(hz, l.lv)).filter(Boolean);
   if(!rows.length){ toast(tx('Nothing to review today')); return; }
   if(mode === 'test') rows = shuffle(rows.slice()).slice(0, LN_TEST_N);
-  const n = mode === 'test' ? LN_TEST_N : mode === 'review' ? LN_REVIEW_N : mode === 'daily' ? rows.length : mode === 'practice' ? LN_DAILY_N : Math.max(LN_LESSON_N, rows.length);
+  const n = mode === 'test' ? LN_TEST_N : mode === 'review' ? LN_REVIEW_N : mode === 'daily' || mode === 'practice' ? rows.length : Math.max(LN_LESSON_N, rows.length);
   LS = {l, mode, intro: mode === 'lesson' ? rows : [], step: 0, qs: lsMakeQuestions(rows, n, mode, lnKnown(l, s)), qi: 0, right: 0, wrong: 0, firstTry: 0,
         missed: new Set(), seen: new Set(), answered: false, t0: Date.now()};
   unlockSpeech(); sfxWake();
