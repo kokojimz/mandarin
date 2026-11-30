@@ -842,7 +842,7 @@
   .ln-prset svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .ln-prset:active{ opacity:.6; }
   .ln-prac .ln-go:disabled{ opacity:.4; cursor:default; }   /* no units picked yet */
-  .pr-card{ max-height:min(86vh, 640px); display:flex; flex-direction:column; }
+  .confirm-card.pr-card{ height:var(--dlg-h); display:flex; flex-direction:column; overflow:hidden; }   /* a fixed size (the app's dialog height): only the list of units added scrolls */
   .pr-sub{ margin:4px 0 12px; }
   .pr-lvs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:10px; }
   .pr-l{ height:34px; padding:0; border-radius:9px; border:1.5px solid var(--border); background:var(--card-bg); color:var(--text); font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
@@ -7662,7 +7662,7 @@ function lnPracOpen(){
       good.forEach(x => ov._uks.push(x.u.uk));
       msg.textContent = bad.length ? bad.map(x => `${ov._lv} ${x.n}: ${tx('not learnt yet')}`).join(' · ') : '';
       inp.value = ''; lnPracHint(ov); lnPracShow(ov);
-      if(good.length){ const r = ov.querySelector(`.pr-row[data-u="${good[good.length - 1].u.uk}"]`); if(r) r.scrollIntoView({block: 'nearest'}); }
+      if(good.length) lnPracEnd(ov);
     };
     ov.addEventListener('click', e => {
       if((e.target === ov && ov._down === ov) || e.target.closest('.x-btn') || e.target.closest('.pr-no')){ close(); return; }   // the backdrop: only a tap that began there (the keyboard going away can move the dialog under the finger)
@@ -7670,7 +7670,7 @@ function lnPracOpen(){
         const inp = ov.querySelector('.pr-in'); ov._txt[ov._lv] = inp.value;
         ov.querySelectorAll('.pr-l').forEach(x => x.classList.toggle('on', x === l)); ov._lv = l.dataset.lv; inp.value = ov._txt[ov._lv] || '';
         ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); if(ov._kb) inp.focus({preventScroll: true}); return; }
-      const h = e.target.closest('.pr-hadd:not(:disabled), .pr-h[data-u]:not(.off)'); if(h && !ov._uks.includes(h.dataset.u)){ ov._uks.push(h.dataset.u); lnPracHint(ov); lnPracShow(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }   // one of them: just that one, the rest stay typed
+      const h = e.target.closest('.pr-hadd:not(:disabled), .pr-h[data-u]:not(.off)'); if(h && !ov._uks.includes(h.dataset.u)){ ov._uks.push(h.dataset.u); lnPracHint(ov); lnPracShow(ov); lnPracEnd(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }   // one of them: just that one, the rest stay typed
       const rm = e.target.closest('.pr-rm'); if(rm){ ov._uks = ov._uks.filter(k => k !== rm.dataset.u); lnPracHint(ov); lnPracShow(ov); if(ov._kb) ov.querySelector('.pr-in').focus({preventScroll: true}); return; }
       if(e.target.closest('.pr-yes')){
         const uks = ov._uks.slice(); if(!uks.length) return;
@@ -7706,6 +7706,8 @@ function lnPracOpen(){
   lnPracHint(ov); lnPracShow(ov);
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
 }
+// a unit just added: the list goes to its end, so you see it went in
+function lnPracEnd(ov){ const l = ov.querySelector('.pr-list'); l.scrollTop = l.scrollHeight; }
 // while typing: the title of each number typed, each with + to add it (off once it is in)
 function lnPracHint(ov){
   const lv = ov._lv, xs = lnPracParse(lv, ov.querySelector('.pr-in').value, ov._s, ov._list).slice(0, 6);
