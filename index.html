@@ -841,6 +841,7 @@
   .ln-prset{ flex:none; width:34px; height:34px; margin-left:auto; padding:0; border:0; background:none; color:var(--sub); cursor:pointer; display:grid; place-items:center; -webkit-tap-highlight-color:transparent; }
   .ln-prset svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .ln-prset:active{ opacity:.6; }
+  .ln-prac .ln-go:disabled{ opacity:.4; cursor:default; }   /* no units picked yet */
   .pr-card{ max-height:min(86vh, 640px); display:flex; flex-direction:column; }
   .pr-sub{ margin:4px 0 12px; }
   .pr-lvs{ display:grid; grid-template-columns:repeat(6, 1fr); gap:5px; margin-bottom:10px; }
@@ -850,14 +851,21 @@
   .pr-add{ display:flex; gap:6px; }
   .pr-in{ flex:1; min-width:0; box-sizing:border-box; height:44px; padding:0 12px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:16px; }
   .pr-in:focus{ outline:none; border-color:var(--accent); }
-  .pr-add .pr-plus{ flex:0 0 auto; width:auto; min-width:0; height:44px; padding:0 18px; margin:0; }
+  .pr-hint{ margin-top:6px; }
+  .pr-h{ display:flex; align-items:center; gap:10px; padding:6px 8px; font-size:.88rem; text-align:left; cursor:pointer; }
+  .pr-h b{ flex:none; min-width:42px; color:var(--accent); white-space:nowrap; }
+  .pr-h span{ flex:1; min-width:0; }
+  .pr-hadd{ flex:none; width:24px; height:24px; border:0; background:none; color:var(--sub); padding:0; cursor:pointer; display:grid; place-items:center; }   /* plain, as the list's ✕ */
+  .pr-hadd svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+  .pr-hadd:disabled{ opacity:.35; cursor:default; }   /* added already */
+  .pr-h.off{ background:none; cursor:default; } .pr-h.off b, .pr-h.off span{ opacity:.5; } .pr-h.off b{ color:var(--sub); }
   .pr-msg{ min-height:1.1em; margin:5px 2px 0; font-size:.8rem; color:#e0524a; text-align:left; }
   .pr-list{ flex:1; min-height:0; overflow-y:auto; margin:4px 0 2px; }
-  .pr-row{ display:flex; align-items:center; gap:10px; padding:6px 2px; border-bottom:1px solid var(--border); font-size:.9rem; }
+  .pr-row{ display:flex; align-items:center; gap:10px; padding:6px 8px; border-bottom:1px solid var(--border); font-size:.88rem; text-align:left; }   /* the same columns as the hints above */
   .pr-row:last-child{ border-bottom:0; }
   .pr-row b{ flex:none; min-width:42px; color:var(--accent); white-space:nowrap; }
   .pr-row span{ flex:1; min-width:0; text-align:left; }
-  .pr-rm{ flex:none; border:0; background:none; color:var(--sub); font:inherit; font-size:.9rem; padding:0 4px; cursor:pointer; }
+  .pr-rm{ flex:none; width:24px; height:24px; border:0; background:none; color:var(--sub); font:inherit; font-size:.9rem; padding:0; cursor:pointer; display:grid; place-items:center; }
   .pr-yes:disabled{ opacity:.45; cursor:default; }
   .ln-tl{ position:relative; height:74px; margin:4px 0 6px; --tl-l:31px; --tl-r:31px; }   /* no box of its own; N1 centred over the daily review's seal, B2 as far in from the right (lnTlFit) */
   .ln-tl-line{ position:absolute; left:var(--tl-l); right:var(--tl-r); top:25px; height:3px; background:var(--border); overflow:hidden; }
@@ -7627,7 +7635,7 @@ function lnPracParse(lv, txt, s, list){
     const m = t.match(/(\d+)\s*[-–—~]\s*(\d+)/), a = m ? +m[1] : +t, b = m ? +m[2] : +t;
     for(let n = Math.min(a, b); n <= Math.max(a, b) && nums.length < 60; n++) if(!nums.includes(n)) nums.push(n);
   });
-  return nums.map(n => ({n, ok: n >= 1 && n <= max, u: have.get(lv + '.' + (n - 1)) || null}));
+  return nums.filter(n => n >= 1 && n <= max).map(n => ({n, ok: true, u: have.get(lv + '.' + (n - 1)) || null}));   // a number past the level's units: left out
 }
 function lnPracRows(uks, s){   // up to 20 words of those units: the most missed, then the least sure in the daily review, a little shuffled
   const pick = new Set(uks), seen = new Set(), rows = [];
@@ -7644,8 +7652,8 @@ function lnPracOpen(){
     ov = document.createElement('div'); ov.id = 'prOverlay'; ov.className = 'confirm-overlay'; ov.setAttribute('aria-hidden', 'true');
     ov.innerHTML = `<div class="confirm-card pr-card" role="dialog" aria-modal="true" aria-labelledby="prTitle"><span class="x-close"><button type="button" class="x-btn" aria-label="${escAttr(tx('Close'))}">✕</button></span>
       <div class="cf-title" id="prTitle"></div><div class="fm-sub pr-sub"></div><div class="pr-lvs"></div>
-      <div class="pr-add"><input class="pr-in" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"><button type="button" class="cf-btn pr-plus"></button></div>
-      <div class="pr-msg" aria-live="polite"></div><div class="pr-list"></div>
+      <div class="pr-add"><input class="pr-in" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div>
+      <div class="pr-hint" aria-live="polite"></div><div class="pr-msg" aria-live="polite"></div><div class="pr-list"></div>
       <div class="cf-actions"><button type="button" class="cf-btn pr-no"></button><button type="button" class="cf-btn cf-yes pr-yes"></button></div></div>`;
     document.body.appendChild(ov);
     const close = () => { ov.querySelector('.pr-in').blur(); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); };
@@ -7654,15 +7662,15 @@ function lnPracOpen(){
       if(!xs.length){ inp.focus(); return; }
       const bad = xs.filter(x => !x.u), good = xs.filter(x => x.u && !ov._uks.includes(x.u.uk));
       good.forEach(x => ov._uks.push(x.u.uk));
-      msg.textContent = bad.length ? bad.map(x => `${ov._lv} ${x.n}: ${x.ok ? tx('not learnt yet') : tx('No such unit')}`).join(' · ') : '';
-      inp.value = ''; lnPracShow(ov);
+      msg.textContent = bad.length ? bad.map(x => `${ov._lv} ${x.n}: ${tx('not learnt yet')}`).join(' · ') : '';
+      inp.value = ''; lnPracHint(ov); lnPracShow(ov);
       if(good.length){ const r = ov.querySelector(`.pr-row[data-u="${good[good.length - 1].u.uk}"]`); if(r) r.scrollIntoView({block: 'nearest'}); }
     };
     ov.addEventListener('click', e => {
       if(e.target === ov || e.target.closest('.x-btn') || e.target.closest('.pr-no')){ close(); return; }
-      const l = e.target.closest('.pr-l'); if(l && !l.disabled){ ov.querySelectorAll('.pr-l').forEach(x => x.classList.toggle('on', x === l)); ov._lv = l.dataset.lv; ov.querySelector('.pr-msg').textContent = ''; return; }
-      if(e.target.closest('.pr-plus')){ add(); return; }
-      const rm = e.target.closest('.pr-rm'); if(rm){ ov._uks = ov._uks.filter(k => k !== rm.dataset.u); lnPracShow(ov); return; }
+      const l = e.target.closest('.pr-l'); if(l && !l.disabled){ ov.querySelectorAll('.pr-l').forEach(x => x.classList.toggle('on', x === l)); ov._lv = l.dataset.lv; ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); return; }
+      const h = e.target.closest('.pr-hadd:not(:disabled), .pr-h[data-u]:not(.off)'); if(h && !ov._uks.includes(h.dataset.u)){ ov._uks.push(h.dataset.u); lnPracHint(ov); lnPracShow(ov); return; }   // one of them: just that one, the rest stay typed
+      const rm = e.target.closest('.pr-rm'); if(rm){ ov._uks = ov._uks.filter(k => k !== rm.dataset.u); lnPracHint(ov); lnPracShow(ov); return; }
       if(e.target.closest('.pr-yes')){
         const uks = ov._uks.slice(); if(!uks.length) return;
         try{ localStorage.setItem(LS_PRAC, JSON.stringify(uks)); }catch(e2){}
@@ -7670,19 +7678,31 @@ function lnPracOpen(){
       }
     });
     ov.querySelector('.pr-in').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } });
+    ov.querySelector('.pr-in').addEventListener('input', () => { ov.querySelector('.pr-msg').textContent = ''; lnPracHint(ov); });
     document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov.classList.contains('on')){ e.stopImmediatePropagation(); close(); } }, true);
   }
   const started = new Set(units.map(u => u.lv));
+  ov._s = s; ov._list = list;
   ov._uks = lnPracPicked(s, list);   // last time's units, to keep or take out
   ov._lv = units[units.length - 1].lv;   // the level you are in
   ov.querySelector('#prTitle').textContent = tx('Review practice');
   ov.querySelector('.pr-sub').textContent = tx('Type the units to go over: 20 questions, the words you miss most first.');
-  ov.querySelector('.pr-no').textContent = tx('Cancel'); ov.querySelector('.pr-plus').textContent = tx('Add');
+  ov.querySelector('.pr-no').textContent = tx('Cancel');
   ov.querySelector('.pr-lvs').innerHTML = LN_LEVELS.map(lv => `<button type="button" class="pr-l${lv === ov._lv ? ' on' : ''}" data-lv="${lv}"${started.has(lv) ? '' : ' disabled'}>${lv}</button>`).join('');
   const inp = ov.querySelector('.pr-in'); inp.value = ''; inp.placeholder = tx('Unit number');
   ov.querySelector('.pr-msg').textContent = '';
-  lnPracShow(ov);
+  lnPracHint(ov); lnPracShow(ov);
   ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+}
+// while typing: the title of each number typed, each with + to add it (off once it is in)
+function lnPracHint(ov){
+  const lv = ov._lv, xs = lnPracParse(lv, ov.querySelector('.pr-in').value, ov._s, ov._list).slice(0, 6);
+  ov.querySelector('.pr-hint').innerHTML = xs.map(x => {
+    const name = x.u ? x.u.name : (ov._list.find(l => l.lv === lv && l.ui === x.n - 1 && l.words) || {}).name || '';
+    const why = x.u ? '' : ` · ${tx('not learnt yet')}`;   // added already: its + is off
+    const can = x.u && !ov._uks.includes(x.u.uk);
+    return `<div class="pr-h${can ? '' : ' off'}"${x.u ? ` data-u="${x.u.uk}"` : ''}><b>${lv} ${x.n}</b><span>${esc(name)}${why}</span>${x.u ? `<button type="button" class="pr-hadd" data-u="${x.u.uk}"${can ? '' : ' disabled'} aria-label="${escAttr(tx('Add') + ' ' + lv + ' ' + x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg></button>` : ''}</div>`;
+  }).join('');
 }
 // the units added, each with its title (to check it is the one meant) and ✕ to take it out
 function lnPracShow(ov){
@@ -7713,7 +7733,7 @@ function lnRender(){
     : `<div class="ln-daily done${lit}">${seal}<span class="ln-tx"><span class="ln-t">${tx('Daily review')}</span><span class="ln-s">${tx('All caught up for today')}</span></span><span class="ln-r">${lnIcon.check}</span></div>`}</div>`;
   html += lnTimeline(s, list, cur);   // the road of medals: always on screen
   // practice: the units you pick, over again (under the daily review, in the page)
-  const pk = lnPracPicked(s, list), prac = !learned ? '' : `<div class="ln-dayrow"><div class="ln-daily ln-prac" id="lnPrac"><span class="ln-seal" lang="zh-TW">練</span><span class="ln-tx"><span class="ln-t">${tx('Review practice')}</span><span class="ln-s">${pk.length ? tx('{0} units picked', pk.length) : tx('Pick the units to go over')}</span></span><button type="button" class="ln-prset" id="lnPracSet" title="${escAttr(tx('Choose units'))}" aria-label="${escAttr(tx('Choose units'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="ln-go" id="lnPracGo">${tx('Start')}</button></div></div>`;   // the gear: which units; Start: those again (none yet: the gear's dialog)
+  const pk = lnPracPicked(s, list), prac = !learned ? '' : `<div class="ln-dayrow"><div class="ln-daily ln-prac" id="lnPrac"><span class="ln-seal" lang="zh-TW">練</span><span class="ln-tx"><span class="ln-t">${tx('Review practice')}</span><span class="ln-s">${pk.length ? tx('{0} units picked', pk.length) : tx('Pick the units to go over')}</span></span><button type="button" class="ln-prset" id="lnPracSet" title="${escAttr(tx('Choose units'))}" aria-label="${escAttr(tx('Choose units'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="ln-go" id="lnPracGo"${pk.length ? '' : ' disabled'}>${tx('Start')}</button></div></div>`;   // the gear: which units; Start: those again (off until some are picked)
   html += due ? day + '</div>' + prac : '</div>' + day + prac;
   let lastLv = '', lastUnit = '', lessonNo = 0;
   const opened = lnOpenLoad(), curUk = cur >= 0 && !list[cur].test && !list[cur].exam && !list[cur].tryout ? list[cur].lv + '.' + list[cur].ui : '';
@@ -7926,7 +7946,7 @@ lnWrap.addEventListener('click', e => {
   const uh = e.target.closest('.ln-unit[data-u]'); if(uh){ lnToggleUnit(uh); return; }
   if(e.target.closest('#lnDaily')){ lsStart({key: 'daily', daily: true, lv: '', name: tx('Daily review')}); return; }
   if(e.target.closest('#lnPracSet')){ lnPracOpen(); return; }
-  if(e.target.closest('#lnPracGo')){ const uks = lnPracPicked(lnLoad(), lnList()); if(!uks.length) lnPracOpen(); else lsStart({key: 'practice', practice: true, units: uks, lv: '', name: tx('Review practice')}); return; }
+  if(e.target.closest('#lnPracGo')){ const uks = lnPracPicked(lnLoad(), lnList()); if(uks.length) lsStart({key: 'practice', practice: true, units: uks, lv: '', name: tx('Review practice')}); return; }
   const n = e.target.closest('.ln-node'); if(!n) return;
   const l = lnList()[+n.dataset.i];
   if(n.classList.contains('lock') && !l.test){ toast(tx('Finish the lesson before it first')); return; }   // a test is always open: pass it to skip ahead
@@ -8410,7 +8430,7 @@ Object.assign(ID_TEXT, {"Review": "Ulangan", "What does it mean?": "Apa artinya?
   "Back": "Kembali", "{0} questions": "{0} soal", "Practice again the words you missed most.": "Latihan lagi kata-kata yang paling sering salah.",
   "{0} questions from all the words of {1}. {2}% opens the next level.": "{0} soal dari semua kata {1}. Dapat {2}% untuk membuka level berikutnya.",
   "Tap to hear it again": "Ketuk untuk dengar lagi", "Tap {0} to hear it again": "Ketuk {0} untuk dengar lagi", "Pick your buddy": "Pilih temanmu", "+ {0} more": "+ {0} lagi", "Today’s goal reached!": "Target hari ini tercapai!", "{0} is open!": "{0} terbuka!",
-  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Review practice": "Latihan ulang", "Choose units": "Pilih unit", "Type the units to go over: 20 questions, the words you miss most first.": "Ketik unit yang mau diulang: 20 soal, kata yang paling sering salah duluan.", "Unit number": "Nomor unit", "{0} units picked": "{0} unit dipilih", "not learnt yet": "belum dipelajari", "No such unit": "Unit ini tidak ada", "Pick the units to go over": "Pilih unit yang mau diulang", "Pick": "Pilih", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words to review today": "{0} kata perlu diulang hari ini", "All caught up for today": "Semua sudah diulang hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
+  "Play": "Putar", "Mistakes": "Salah", "Time": "Waktu", "Skip ahead": "Lompati", "Already know these words? Pass it and every lesson up to here counts as done.": "Sudah hafal kata-katanya? Lulus ujian ini dan semua pelajaran sampai di sini dianggap selesai.", "{0} lessons skipped.": "{0} pelajaran dilompati.", "Daily review": "Ulangan harian", "Review practice": "Latihan ulang", "Choose units": "Pilih unit", "Type the units to go over: 20 questions, the words you miss most first.": "Ketik unit yang mau diulang: 20 soal, kata yang paling sering salah duluan.", "Unit number": "Nomor unit", "{0} units picked": "{0} unit dipilih", "not learnt yet": "belum dipelajari", "Pick the units to go over": "Pilih unit yang mau diulang", "Pick": "Pilih", "Swipe left to go back to the cards": "Geser ke kiri untuk kembali ke kartu", "Swipe right for Learn 學": "Geser ke kanan untuk mode Belajar 學", "Mock test": "Tryout", "{0} questions · {1} minutes": "{0} soal · {1} menit", "{0} questions ({1} listening, then {1} reading) from all the {3} and {4} practice, in {2} minutes. Like the real test, the answers are only checked at the end.": "{0} soal ({1} mendengar, lalu {1} membaca) dari semua latihan {3} dan {4}, dalam {2} menit. Seperti ujian sungguhan, jawaban baru diperiksa di akhir.", "Time is up": "Waktu habis", "Finish": "Selesai", "Aim for at least {0}% before the real test.": "Targetkan minimal {0}% sebelum ujian sungguhan.", "Exam practice {0}": "Latihan ujian {0}", "TOCFL format · {0} questions": "Format TOCFL · {0} soal", "Reading": "Membaca", "Listening": "Mendengar", "Listen to the dialog": "Dengarkan percakapannya", "Read real-life texts and listen to short dialogs, as in the TOCFL test. The questions and answers are in Chinese; the translation comes after you answer.": "Baca teks sehari-hari dan dengarkan percakapan pendek, seperti di ujian TOCFL. Soal dan jawabannya dalam bahasa Mandarin; terjemahannya muncul setelah kamu menjawab.", "Grammar": "Tata bahasa", "{0} words to review today": "{0} kata perlu diulang hari ini", "All caught up for today": "Semua sudah diulang hari ini", "Nothing to review today": "Hari ini tidak ada yang perlu diulang", "What does the sentence mean?": "Apa arti kalimat ini?", "Listen: what does it mean?": "Dengarkan: apa artinya?"});
 lnIcon.review = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 9.5A8 8 0 0 0 5 7.6M4.5 14.5A8 8 0 0 0 19 16.4"/><path d="M5 3.5v4.3h4.3M19 20.5v-4.3h-4.3"/></svg>';
 const LN_PASS = .8, LN_TEST_N = 20, LN_LESSON_N = 15, LN_REVIEW_N = 12, LN_GROUP = '🎓';
 function lnEnsureGroup(){   // the group there once a lesson is done, and shown / hidden as the progress on this device says
