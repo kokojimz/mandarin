@@ -240,11 +240,11 @@
   #toast.on{ opacity:1; transform:translate(-50%, 0); }
   .confirm-card.quiz-card{ width:min(100%, var(--dlg-m)); position:relative; overflow-x:hidden; }
   .qz-hanzi{ font-size:2.4rem; font-weight:700; margin-bottom:4px; }
-  .qz-mask{ position:relative; color:transparent; user-select:none; -webkit-user-select:none; }   /* the tone quiz: a dot per character until answered */
-  .qz-mask::after{ content:''; position:absolute; left:50%; top:50%; width:.42em; height:.42em; margin:-.21em 0 0 -.21em; border-radius:.21em; background:var(--accent); }
+  .qz-mask{ position:relative; display:inline-block; transform:translateZ(0); color:transparent; user-select:none; -webkit-user-select:none; }   /* the tone quiz: a dot per character until answered (a box and a layer of its own: iPhone left bits of the wave behind when it was a plain inline span) */
+  .qz-mask::after{ content:''; position:absolute; left:50%; top:50%; width:.42em; height:.42em; transform:translate(-50%, -50%); border-radius:.21em; background:var(--accent); }
   /* when the word is spoken each dot stretches up and down once and back, one after another, like the syllables */
   .qz-mask.wave::after{ animation:qzwave var(--wl, .55s) ease-in-out both; animation-delay:calc(var(--i) * var(--ws, .22s)); }   /* pace: qzWave, from how fast this voice speaks */
-  @keyframes qzwave{ 0%, 100%{ height:.42em; margin-top:-.21em; } 50%{ height:1.1em; margin-top:-.55em; } }
+  @keyframes qzwave{ 0%, 100%{ height:.42em; } 50%{ height:1.1em; } }   /* centred by the transform: only the height moves */
   .qz-sub{ font-size:.8rem; color:var(--sub); margin-bottom:18px; }
   .qz-sub.ans{ color:var(--text); }   /* answered: the line holds the meaning / pinyin (content is white, questions grey) */
   .qz-hrow{ text-align:center; }
