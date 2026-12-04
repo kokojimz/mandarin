@@ -21,14 +21,17 @@
     padding-top:env(safe-area-inset-top,0px);
     padding-bottom:env(safe-area-inset-bottom,0px);
   }
-  html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+  html{ scroll-padding-top:env(safe-area-inset-top,0px); background:var(--bg); }
+  /* a dialog open: the page's own colour (shown by Safari in its bar at the bottom, where no layer reaches) dims too, to the
+     dialog's shade (.45 black over --bg) */
+  html:has(.confirm-overlay.on, #peek.on){ background:#0f0e0d; }
   *{ box-sizing:border-box; }
   /* no text selection / copy-paste callout anywhere when holding... */
   html, body, body *{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   /* ...except inside text boxes (search, page number, dialog fields) */
   input, textarea, [contenteditable]{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
   body{
-    margin:0; background:var(--bg); color:var(--text);
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);   /* the whole screen, even with few cards (under a dialog it is all one shade) */
     font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Segoe UI",system-ui,sans-serif;
     padding:24px 14px 36px;
   }
@@ -495,7 +498,7 @@
   @media (hover:none) and (pointer:coarse){ #learn, #exam{ scrollbar-width:none; } #learn::-webkit-scrollbar, #exam::-webkit-scrollbar{ display:none; width:0; height:0; } }
   /* and the cards' page the same, so every page scrolls alike (no scroll bar) */
   @media (hover:none) and (pointer:coarse){ html, body{ scrollbar-width:none; } html::-webkit-scrollbar, body::-webkit-scrollbar{ display:none; width:0; height:0; } }
-  #lnShade{ position:fixed; inset:0 0 -120px; z-index:49; background:#000; opacity:0; visibility:hidden; pointer-events:none; }
+  #lnShade{ position:fixed; inset:0; z-index:49; background:#000; opacity:0; visibility:hidden; pointer-events:none; }
   #lnShade.anim{ transition:opacity .34s cubic-bezier(.22,.8,.24,1); }
   @media (prefers-reduced-motion:reduce){ #learn.anim, #lesson.anim, #lnShade.anim{ transition-duration:.01s; } }
   /* the TOCFL reading test: to the right of the cards (swipe left), practice with explanations and an adaptive simulation */
@@ -951,8 +954,8 @@
   .ln-w .p{ font-size:.85rem; }
   .ln-w .m{ font-size:.78rem; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* looks like the same 16px gap (the line's own room above the letters) */
   #peek{
-    position:fixed; inset:0 0 -120px; z-index:70; display:flex; align-items:center; justify-content:center;   /* above the quiz overlay (60) so a card preview can open over it; past the bottom as .confirm-overlay */
-    padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(140px + env(safe-area-inset-bottom,0px));
+    position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center;   /* above the quiz overlay (60) so a card preview can open over it */
+    padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));
     background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .15s;
   }
   #peek.on{ opacity:1; }
@@ -965,9 +968,9 @@
     transform:scale(.85); transition:transform .18s ease;
   }
   #peek.on .peek-card{ transform:scale(1); }
-  .confirm-overlay{   /* 120px past the bottom (as much more padding there): an iPhone can leave a strip below a fixed layer uncovered */
-    position:fixed; inset:0 0 -120px; z-index:60; display:flex; align-items:center; justify-content:center;
-    padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(140px + env(safe-area-inset-bottom,0px));
+  .confirm-overlay{
+    position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+    padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));
     background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .15s;
   }
   .confirm-overlay.on{ opacity:1; pointer-events:auto; }
