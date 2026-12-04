@@ -558,8 +558,6 @@
   #xmRun.on{ display:flex; }
   .xm-top{ flex:none; display:flex; align-items:center; gap:12px; width:100%; max-width:640px; margin:0 auto; padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px; }
   .xm-top .x-btn{ position:static; flex:none; order:9; }   /* ✕ on the right, like a dialog's */
-  .xm-bar{ position:relative; height:16px; }   /* the count inside the bar, in the middle */
-  .xm-cnt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:.66rem; font-weight:700; line-height:1; text-shadow:0 0 2px rgba(0,0,0,.6); font-variant-numeric:tabular-nums; pointer-events:none; }
   .xm-timer{ flex:none; width:3.3em; margin-right:-6px; text-align:right; font-weight:700; font-size:.9rem; font-variant-numeric:tabular-nums; }   /* a fixed width (the bar keeps its length as the time counts down), close to the pause button */
   .xm-timer:empty{ display:none; }   /* no timer (practice): no second gap before the ✕, as in a lesson */
   .xm-timer.low{ color:#d64545; }
@@ -652,7 +650,7 @@
   .ls-hearts.fx i{ animation:lsHeartShake .45s ease-out; }   /* the heart shakes */
   @keyframes lsHeartShake{ 0%,100%{ transform:none; } 20%{ transform:scale(1.25) rotate(-10deg); } 45%{ transform:scale(.9) rotate(8deg); } 70%{ transform:rotate(-4deg); } }
   @media (prefers-reduced-motion: reduce){ .ls-hearts *{ animation:none !important; } .ls-minus{ display:none; } }
-  .ls-bar{ flex:1; height:12px; border-radius:9px; background:var(--border); overflow:hidden; }
+  .ls-bar{ flex:1; height:8px; border-radius:9px; background:var(--border); overflow:hidden; }
   .ls-bar i{ display:block; height:100%; width:0; background:var(--accent); border-radius:9px; transition:width .35s ease; }
   .ls-body{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; width:100%; max-width:560px; margin:0 auto; padding:6px 16px 4px; display:flex; flex-direction:column; }
   .ls-body:not(.free){ padding-top:3vh; }               /* the question: always at the top, in the same place */
@@ -921,7 +919,6 @@
   .ln-unit.cur:not(.open)::after{ content:''; position:absolute; top:-5px; right:-5px; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2.5px var(--bg); pointer-events:none; }   /* the unit you are in, closed: a dot like Sort's, bigger */
   .ln-unit .ln-uk{ font-size:.72rem; opacity:.75; }
   .ln-unit .ln-un{ font-weight:700; font-size:1rem; margin-top:1px; }
-  .ln-unit .ln-uw{ font-size:.85rem; opacity:.8; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* the lessons of a unit: a list on a line, each with a seal (its number; 復 a review, 試 the test) */
   .ln-path{ position:relative; display:flex; flex-direction:column; gap:4px; padding:10px 0 2px; }
   .ln-path::before{ content:''; position:absolute; left:32px; top:26px; bottom:26px; width:2px; background:var(--border); }
@@ -7726,7 +7723,7 @@ function lnRender(){
       if(!l.test && !l.exam && !l.tryout){
         const t = LN_THEMES[l.lv][l.ui], here = list.findIndex(x => x.lv === l.lv && x.ui === l.ui && !s.done[x.key]) === cur && cur >= 0 && list[cur].ui === l.ui && list[cur].lv === l.lv;
         const open = opened[uk] != null ? opened[uk] : uk === curUk;   // at first only the unit you are in is open
-        html += `<div class="ln-unit${here ? ' cur' : ''}${open ? ' open' : ''}" data-u="${uk}" role="button" tabindex="0" aria-expanded="${open}"><div class="ln-uk">${tx('Unit {0}', l.ui + 1)}</div><div class="ln-un">${esc(l.name)}</div><div class="ln-uw" lang="zh-TW">${t[2].slice(0, 6).map(esc).join(' · ')}</div><svg class="ln-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+        html += `<div class="ln-unit${here ? ' cur' : ''}${open ? ' open' : ''}" data-u="${uk}" role="button" tabindex="0" aria-expanded="${open}"><div class="ln-uk">${tx('Unit {0}', l.ui + 1)}</div><div class="ln-un">${esc(l.name)}</div><svg class="ln-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
         html += `<div class="ln-path${open ? '' : ' shut'}">`;
       } else html += '<div class="ln-path">';
     }
@@ -8100,10 +8097,10 @@ function xmPickPart(bk){
 // ---------- a test running ----------
 const xmRun = document.createElement('div');
 xmRun.id = 'xmRun'; xmRun.setAttribute('aria-hidden', 'true');
-xmRun.innerHTML = `<div class="xm-top"><button type="button" class="x-btn" id="xmClose" aria-label="${tx('Close')}">✕</button><div class="ls-bar xm-bar"><i id="xmBar"></i><span class="xm-cnt" id="xmCnt"></span></div><span class="xm-timer" id="xmTimer"></span></div>
+xmRun.innerHTML = `<div class="xm-top"><button type="button" class="x-btn" id="xmClose" aria-label="${tx('Close')}">✕</button><div class="ls-bar"><i id="xmBar"></i></div><span class="xm-timer" id="xmTimer"></span></div>
   <div class="xm-body" id="xmBody"></div><div class="xm-foot" id="xmFoot"></div>`;
 document.body.appendChild(xmRun);
-const xmBody = xmRun.querySelector('#xmBody'), xmFoot = xmRun.querySelector('#xmFoot'), xmBar = xmRun.querySelector('#xmBar'), xmCnt = xmRun.querySelector('#xmCnt'), xmTimerEl = xmRun.querySelector('#xmTimer');
+const xmBody = xmRun.querySelector('#xmBody'), xmFoot = xmRun.querySelector('#xmFoot'), xmBar = xmRun.querySelector('#xmBar'), xmTimerEl = xmRun.querySelector('#xmTimer');
 let XR = null, xmTick = null;
 function xmOpen(){ xmRun.classList.add('on'); xmRun.setAttribute('aria-hidden', 'false'); sfxWake && sfxWake(); }
 function xmShut(){ clearInterval(xmTick); XR = null; xmPauseBtn(false); xmRun.classList.remove('on'); xmRun.setAttribute('aria-hidden', 'true'); xmRender(); }
@@ -8223,7 +8220,7 @@ function xmPracticeQ(){
   if(r.pos >= r.idx.length){ xmPracticeEnd(); return; }
   const i = r.idx[r.pos];
   r.answered = false;
-  xmBar.style.width = (r.pos / r.idx.length * 100) + '%'; xmCnt.textContent = `${r.pos + 1}/${r.idx.length}`;
+  xmBar.style.width = (r.pos / r.idx.length * 100) + '%';
   xmShow(xmQHTML(r.bk, i, null, false), '');
 }
 function xmPracticeAnswer(k){
@@ -8238,7 +8235,7 @@ function xmPracticeAnswer(k){
 function xmPracticeEnd(){
   const r = XR, s = xmLoad(), p = s.p[r.bk] || {}, its = XM_DATA[r.bk].i;
   const right = r.idx.filter(i => p[its[i][0]] === its[i][6]).length;
-  xmBar.style.width = '100%'; xmCnt.textContent = '';
+  xmBar.style.width = '100%';
   xmShow(`<div class="xm-res"><div class="xm-sc">${right}<small> / ${r.idx.length}</small></div><div class="xm-lv">${esc(xmBookName(r.bk))}<span>${r.part ? esc(tx('Part {0}', r.part) + ' · ' + xmPartName(r.bk, r.part)) : tx('All parts')}</span></div><p>${tx('Done: {0} of {1} right.', right, r.idx.length)}</p></div>`,
     xmFootBtn(tx('Close'), 'xmDone'));
 }
@@ -8314,7 +8311,7 @@ function xmSimNext(){
   if(r.resp.length >= XM_SIM_N){ xmSimFinish(); return; }
   if(!r.queue.length){ const u = xmSimPick(); if(!u){ xmSimFinish(); return; } r.queue = u.q.map(i => ({bk: u.bk, i})); }
   r.cur = r.queue.shift(); r.sel = null; xmPauseBtn(true);
-  xmBar.style.width = (r.resp.length / XM_SIM_N * 100) + '%'; xmCnt.textContent = `${r.resp.length + 1}/${XM_SIM_N}`;
+  xmBar.style.width = (r.resp.length / XM_SIM_N * 100) + '%';
   xmShow(xmQHTML(r.cur.bk, r.cur.i, null, false), xmFootBtn(tx('Continue'), 'xmNext', true));
 }
 function xmSimSelect(k){
@@ -8343,7 +8340,7 @@ function xmSimFinish(){
 }
 function xmSimResult(){
   const r = XR, {lv, right, mins} = r.res;
-  xmBar.style.width = '100%'; xmCnt.textContent = ''; xmTimerEl.textContent = '';
+  xmBar.style.width = '100%'; xmTimerEl.textContent = '';
   xmShow(`<div class="xm-res"><div class="xm-tag">${tx('Reading score')}</div><div class="xm-sc">${lv.score}<small> / 700</small></div>
     <div class="xm-lv">${esc(xmLvName(lv.k))} <span lang="zh-TW">${lv.zh}</span></div>
     <div class="xm-scale"><i style="width:${lv.score / 700 * 100}%"></i>${XM_LADDER.slice(1).map((l, k) => `<s class="${k % 2 ? 'dn' : ''}" style="left:${l[2] / 700 * 100}%"><em>${l[0]} ${l[2]}</em></s>`).join('')}</div>
@@ -8356,7 +8353,7 @@ function xmSimResult(){
 function xmReview(k){
   const r = XR; r.rv = Math.max(0, Math.min(r.resp.length - 1, k));
   const x = r.resp[r.rv];
-  xmCnt.textContent = `${r.rv + 1}/${r.resp.length}`; xmBar.style.width = ((r.rv + 1) / r.resp.length * 100) + '%';
+  xmBar.style.width = ((r.rv + 1) / r.resp.length * 100) + '%';
   r.sim = false;   // shows the book and number on the tag
   xmShow(xmQHTML(x.bk, x.i, x.sel, true), `<button type="button" class="cf-btn" id="xmPrev"${r.rv ? '' : ' disabled'}>${tx('Previous')}</button>` + (r.rv < r.resp.length - 1 ? xmFootBtn(tx('Next'), 'xmRvNext') : xmFootBtn(tx('Results'), 'xmRes')));
   r.sim = true;
