@@ -918,6 +918,7 @@
   .ln-path.shut{ display:none; }
   .ln-unit.cur:not(.open)::after{ content:''; position:absolute; top:-5px; right:-5px; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2.5px var(--bg); pointer-events:none; }   /* the unit you are in, closed: a dot like Sort's, bigger */
   .ln-ust{ position:absolute; right:42px; top:50%; transform:translateY(calc(-50% - 3px)); width:4.4em; justify-content:flex-start; }   /* the unit's stars, left of the arrow: made as the stars up top; a fixed width, the stars in one line down the units */
+  .ln-ust.none svg{ color:var(--border); }   /* no star yet: the star off, as a lesson's unearned ones */
   .ln-unit .ln-uk{ font-size:.72rem; opacity:.75; }
   .ln-unit .ln-un{ font-weight:700; font-size:1rem; margin-top:1px; }
   /* the lessons of a unit: a list on a line, each with a seal (its number; 復 a review, 試 the test) */
@@ -7726,7 +7727,7 @@ function lnRender(){
         const t = LN_THEMES[l.lv][l.ui], here = list.findIndex(x => x.lv === l.lv && x.ui === l.ui && !s.done[x.key]) === cur && cur >= 0 && list[cur].ui === l.ui && list[cur].lv === l.lv;
         const open = opened[uk] != null ? opened[uk] : uk === curUk;
         const ul = list.filter(x => x.lv === l.lv && x.ui === l.ui && !x.test && !x.exam && !x.tryout), got = ul.reduce((a, x) => a + (s.stars[x.key] || 0), 0);   // the unit's stars: got / all   // at first only the unit you are in is open
-        html += `<div class="ln-unit${here ? ' cur' : ''}${open ? ' open' : ''}" data-u="${uk}" role="button" tabindex="0" aria-expanded="${open}"><div class="ln-uk">${tx('Unit {0}', l.ui + 1)}</div><div class="ln-un">${esc(l.name)}</div><span class="ln-ust ln-stat ln-allstars${got === ul.length * 3 ? ' hot' : ''}" aria-label="${got}/${ul.length * 3}">${lnIcon.star}<span>${got}/${ul.length * 3}</span></span><svg class="ln-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+        html += `<div class="ln-unit${here ? ' cur' : ''}${open ? ' open' : ''}" data-u="${uk}" role="button" tabindex="0" aria-expanded="${open}"><div class="ln-uk">${tx('Unit {0}', l.ui + 1)}</div><div class="ln-un">${esc(l.name)}</div><span class="ln-ust ln-stat ln-allstars${got === ul.length * 3 ? ' hot' : got ? '' : ' none'}" aria-label="${got}/${ul.length * 3}">${lnIcon.star}<span>${got}/${ul.length * 3}</span></span><svg class="ln-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
         html += `<div class="ln-path${open ? '' : ' shut'}">`;
       } else html += '<div class="ln-path">';
     }
