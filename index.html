@@ -4550,7 +4550,7 @@ try{ READ_ON = localStorage.getItem(LS_READ) !== 'off'; }catch(e){}
 const ttsOn = () => SOUND_ON && READ_ON;
 // Learn's voice slower or faster (held bear in a lesson; the cards keep their pace). The voice itself says it at that pace (no
 // stretching of a recording), so it stays clear; kept to ±20%, where it still sounds natural
-const LS_SPEED = 'tocfl-speed-v1', TTS_SPEEDS = {slow: .5, normal: 1, fast: 1.5};
+const LS_SPEED = 'tocfl-speed-v1', TTS_SPEEDS = {slow: .65, normal: 1, fast: 1.4};
 let SPEED = 'normal'; try{ const v = localStorage.getItem(LS_SPEED); if(TTS_SPEEDS[v]) SPEED = v; }catch(e){}
 let speakPace = 1;   // set by a lesson around its speak()   // may the words / sentences be read aloud
 function syncSoundClass(){ document.body.classList.toggle('sound-off', !SOUND_ON); }   // every ▶︎ dims only with Sound off in Settings (the quiz speaker only stops the automatic reading)
