@@ -713,9 +713,9 @@
   .ls-go.bad{ background:#d64545; border-color:#d64545; }
   .ls-res{ margin:auto 0; text-align:center; padding:10px 0; }
   .ls-stars{ display:flex; justify-content:center; gap:6px; }
-  .ls-stars span{ color:var(--border); display:inline-block; } .ls-stars span.on{ color:#f5b301; }
+  .ls-stars span{ color:var(--border); display:inline-block; } .ls-stars span.on{ color:var(--accent); }
   .ls-stars span.pop{ animation:starPop .5s cubic-bezier(.3,1.5,.5,1) both; }   /* grey and small until its turn, then it pops in gold */
-  @keyframes starPop{ from{ color:var(--border); transform:scale(.55); } 55%{ color:#f5b301; transform:scale(1.22); } to{ color:#f5b301; transform:scale(1); } }
+  @keyframes starPop{ from{ color:var(--border); transform:scale(.55); } 55%{ color:var(--accent); transform:scale(1.22); } to{ color:var(--accent); transform:scale(1); } }
   @media (prefers-reduced-motion:reduce){ .ls-stars span.pop{ animation:none; } }
   .ls-stars svg{ width:52px; height:52px; }
   .ls-stars span:nth-child(2) svg{ width:64px; height:64px; margin-top:-10px; }
@@ -911,12 +911,13 @@
   .ln-bar{ height:8px; border-radius:9px; background:var(--border); margin-top:8px; overflow:hidden; }
   .ln-bar i{ display:block; height:100%; background:var(--accent); border-radius:9px; }
   .ln-unit{ margin:16px 0 0; padding:12px 12px; border-radius:14px; background:var(--card-bg); border:1px solid var(--border); }
-  .ln-unit[data-u]{ position:relative; padding-right:44px; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; }
+  .ln-unit[data-u]{ position:relative; padding-right:110px; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; }
   .ln-unit[data-u]:active{ opacity:.8; }
   .ln-chev{ position:absolute; right:12px; top:50%; width:22px; height:22px; margin-top:-11px; color:var(--sub); transition:transform .2s ease; }
   .ln-unit.open .ln-chev{ transform:rotate(180deg); }
   .ln-path.shut{ display:none; }
   .ln-unit.cur:not(.open)::after{ content:''; position:absolute; top:-5px; right:-5px; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2.5px var(--bg); pointer-events:none; }   /* the unit you are in, closed: a dot like Sort's, bigger */
+  .ln-ust{ position:absolute; right:42px; top:50%; transform:translateY(calc(-50% - 3px)); width:4.4em; justify-content:flex-start; }   /* the unit's stars, left of the arrow: made as the stars up top; a fixed width, the stars in one line down the units */
   .ln-unit .ln-uk{ font-size:.72rem; opacity:.75; }
   .ln-unit .ln-un{ font-weight:700; font-size:1rem; margin-top:1px; }
   /* the lessons of a unit: a list on a line, each with a seal (its number; 復 a review, 試 the test) */
@@ -939,8 +940,9 @@
   .ln-node.lock .ln-t{ color:var(--sub); font-weight:500; }
   .ln-r{ flex:none; display:flex; align-items:center; color:var(--sub); }
   .ln-r svg{ width:17px; height:17px; }
-  .ln-stars{ font-size:.8rem; letter-spacing:1px; color:var(--border); }
-  .ln-stars b{ color:#f5b301; font-weight:400; }
+  .ln-stars{ display:flex; gap:1px; color:var(--border); }   /* the same star as everywhere else */
+  .ln-stars i{ display:flex; } .ln-stars i.on{ color:var(--accent); }
+  .ln-stars svg{ width:16px; height:16px; }
   .ln-skip{ border:1px solid var(--border); color:var(--text); border-radius:999px; padding:4px 11px; font-size:.75rem; font-weight:600; }
   .ln-skipnote{ color:var(--accent); }
   .ln-go{ background:var(--accent); color:#fff; border-radius:999px; padding:5px 12px; font-size:.78rem; font-weight:700; }
@@ -7722,8 +7724,9 @@ function lnRender(){
       lastUnit = uk;
       if(!l.test && !l.exam && !l.tryout){
         const t = LN_THEMES[l.lv][l.ui], here = list.findIndex(x => x.lv === l.lv && x.ui === l.ui && !s.done[x.key]) === cur && cur >= 0 && list[cur].ui === l.ui && list[cur].lv === l.lv;
-        const open = opened[uk] != null ? opened[uk] : uk === curUk;   // at first only the unit you are in is open
-        html += `<div class="ln-unit${here ? ' cur' : ''}${open ? ' open' : ''}" data-u="${uk}" role="button" tabindex="0" aria-expanded="${open}"><div class="ln-uk">${tx('Unit {0}', l.ui + 1)}</div><div class="ln-un">${esc(l.name)}</div><svg class="ln-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+        const open = opened[uk] != null ? opened[uk] : uk === curUk;
+        const ul = list.filter(x => x.lv === l.lv && x.ui === l.ui && !x.test && !x.exam && !x.tryout), got = ul.reduce((a, x) => a + (s.stars[x.key] || 0), 0);   // the unit's stars: got / all   // at first only the unit you are in is open
+        html += `<div class="ln-unit${here ? ' cur' : ''}${open ? ' open' : ''}" data-u="${uk}" role="button" tabindex="0" aria-expanded="${open}"><div class="ln-uk">${tx('Unit {0}', l.ui + 1)}</div><div class="ln-un">${esc(l.name)}</div><span class="ln-ust ln-stat ln-allstars${got === ul.length * 3 ? ' hot' : ''}" aria-label="${got}/${ul.length * 3}">${lnIcon.star}<span>${got}/${ul.length * 3}</span></span><svg class="ln-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
         html += `<div class="ln-path${open ? '' : ' shut'}">`;
       } else html += '<div class="ln-path">';
     }
@@ -7732,7 +7735,7 @@ function lnRender(){
     const seal = l.test ? '試' : l.review ? '復' : l.grammar ? '法' : l.exam ? '考' : l.tryout ? '模' : lessonNo;
     const title = l.test ? tx('{0} test', l.lv) : l.review ? tx('Review') : l.grammar || l.exam || l.tryout ? l.name : tx('Lesson {0}', lessonNo);
     const sub = l.test ? tx('{0} questions', LN_TEST_N) : l.tryout ? tx('{0} questions · {1} minutes', LN_MOCK_N, LN_MOCK_MIN) : l.exam ? tx('TOCFL format · {0} questions', l.exam.length) : l.review ? tx('Practice again the words you missed most.') : l.grammar ? `${tx('Grammar')} · <span lang="zh-TW">${esc(LANG === 'id' ? l.grammar.zh : l.grammar.zhen || l.grammar.zh)}</span>` : `<span lang="zh-TW">${l.words.slice(0, 6).map(esc).join(' · ')}</span>`;
-    const right = st === 'done' ? `<span class="ln-stars" aria-label="${sn}/3"><b>${'★'.repeat(sn)}</b>${'★'.repeat(3 - sn)}</span>` : st === 'cur' ? `<span class="ln-go">${tx('Start')}</span>` : l.test ? `<span class="ln-skip">${tx('Skip ahead')}</span>` : lnIcon.lock;
+    const right = st === 'done' ? `<span class="ln-stars" aria-label="${sn}/3">${[1, 2, 3].map(k => `<i${k <= sn ? ' class="on"' : ''}>${lnIcon.star}</i>`).join('')}</span>` : st === 'cur' ? `<span class="ln-go">${tx('Start')}</span>` : l.test ? `<span class="ln-skip">${tx('Skip ahead')}</span>` : lnIcon.lock;
     html += `<button type="button" class="ln-node ${st}${l.test ? ' test' : ''}${l.review ? ' review' : ''}${l.grammar ? ' grammar' : ''}${l.exam || l.tryout ? ' exam' : ''}" data-i="${i}"><span class="ln-seal"${typeof seal === 'string' ? ' lang="zh-TW"' : ''}>${seal}</span><span class="ln-tx"><span class="ln-t">${esc(title)}</span><span class="ln-s">${sub}</span></span><span class="ln-r">${right}</span></button>`;
     const nx = list[i + 1];
     if(!nx || (nx.test || nx.exam || nx.tryout ? 'test' : nx.lv + '.' + nx.ui) !== uk || nx.lv !== l.lv) html += '</div>';
@@ -9358,7 +9361,7 @@ function lsSentence(q){
       const more = shuffle((LS_GRAM_MORE[q.lk] || []).filter(x => ok(x) && !wrong.includes(x)));   // when the pattern's own wrong words run short (they are in the sentence)
       opts = shuffle([{t: q.ans, ok: true}, ...shuffle(wrong).slice(0, 3).concat(more).slice(0, 3).map(t => ({t, ok: false}))]);
     } else {
-      const wr = lsWrongRows(r, r[4]).filter(x => !e.hz.includes(fullWord(x[0])));
+      const wr = lsWrongRows(r, r[4], 8).filter(x => !e.hz.includes(fullWord(x[0])));   // extra, as the ones in the sentence drop out
       opts = shuffle([{row: r, ok: true}, ...wr.slice(0, 3).map(x => ({row: x, ok: false}))]);
     }
     body = `<div class="ls-q">${tx('Which word fills the blank?')}</div><div class="ls-sent" lang="zh-TW">${lsSentHTML(q, true)}</div><div class="ls-tr">${esc(tr)}</div>
