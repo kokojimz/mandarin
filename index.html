@@ -7847,59 +7847,98 @@ function lnScrollToCur(){
   learnEl.scrollTop = c ? Math.max(0, learnEl.scrollTop + c.getBoundingClientRect().top - learnEl.getBoundingClientRect().top - learnEl.clientHeight / 2 + 30) : 0;   // measured on screen (offsetTop is only inside its unit)
 }
 function lnShow(){ lnRender(); learnEl.style.visibility = 'visible'; lnScrollToCur(); lnTlFit(); lnTlSpot(); lnBudPlace(); }
-// ---- your bear in Learn: peeks out from behind the first unit of the level you are in, left or right (picked at random).
-// A tap: it hops up and stands beside the level's ring, halfway to the edge. Standing, a tap: it waves; held: the choice of
-// bear and voice (as a lesson's bear). Scrolled out of sight: back into hiding, on a side picked again.
-const LN_BUD = 84, LN_BUD_NOSE = .395, LN_BUD_FEET = .93;   // its size; where the nose's bottom and the feet are in its box (of its height)
-const lnBud = {el: null, t: 0, up: false, side: Math.random() < .5 ? 'l' : 'r', seen: false};
+// ---- your bear in Learn: it peeks in from the left wall, level with the ring of the level you are in. A tap: it ducks away
+// to the left, then comes up from behind that level's first unit, on the right, with its hop of
+// a right answer, and stands beside the ring, halfway to the edge. Only then is it yours to play with: a tap, it waves; held,
+// the choice of bear and voice (as a lesson's bear). Scrolled out of sight: back to peeking in at the left wall.
+const LN_BUD = 84, LN_BUD_NOSE = .395, LN_BUD_FEET = .93;   // its size; the nose's bottom and the feet in its box (of its height)
+const lnBud = {el: null, st: 'wall', side: 'r', seen: false, t: [], hold: 0};   // st: 'wall' peeking, 'busy' moving, 'up' standing
 function lnBudEl(){
   if(lnBud.el) return lnBud.el;
   const b = document.createElement('div'); b.className = 'ln-bud'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', mascotName());
   b.innerHTML = mascotHTML(mascotMine(), 'idle');
-  bpHold(b);   // held: Pick your buddy
+  // held, only when standing: Pick your buddy
+  let x0 = 0, y0 = 0; const stop = () => clearTimeout(lnBud.hold);
+  b.addEventListener('pointerdown', e => { b._held = false; stop(); if(lnBud.st !== 'up') return; x0 = e.clientX; y0 = e.clientY; lnBud.hold = setTimeout(() => { b._held = true; bpOpen(); }, 500); });
+  b.addEventListener('pointermove', e => { if(Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 12) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop));
+  b.addEventListener('contextmenu', e => e.preventDefault());
   b.addEventListener('click', e => {
     e.stopPropagation(); if(b._held){ b._held = false; return; }
-    const m = b.querySelector('tocfl-mascot');
-    if(!lnBud.up){ lnBud.up = true; lnBudPlace(true); } else if(m) m.play('hello');
+    if(lnBud.st === 'wall') lnBudOut();
+    else if(lnBud.st === 'up'){ const m = b.querySelector('tocfl-mascot'); if(m) m.play('hello'); }   // moving: nothing
   });
   lnBud.el = b;
-  // out of sight (scrolled away under the top or off the bottom): it hides again, on a side picked anew
+  setTimeout(lnBudWarm, 1500);
+  // out of sight (scrolled away under the top or off the bottom): back at the left wall
   const io = new IntersectionObserver(es => es.forEach(x => {
     if(x.isIntersecting){ lnBud.seen = true; return; }
-    if(!lnBud.seen) return;
-    lnBud.seen = false; lnBud.up = false; lnBud.side = Math.random() < .5 ? 'l' : 'r'; lnBudPlace();
+    if(!lnBud.seen || lnBud.st === 'busy') return;
+    lnBud.seen = false; lnBud.st = 'wall'; lnBudPlace();
   }), {root: learnEl, threshold: 0});
   io.observe(b);
   return b;
 }
+// its hop and its wave, made ready to draw beforehand (decoded off the main thread): a sheet decoded on its first frame stalls the hop
+function lnBudWarm(){
+  ['happy', 'wave'].forEach(k => {
+    const sh = mascotSheet(k, mascotMine());
+    const go = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 2; c.getContext('2d').drawImage(sh.img, 0, 0, 2, 2, 0, 0, 2, 2); }catch(e){} };   // a first draw: decoded and up, ready
+    if(sh.ready) go(); else sh.wait.push(go);
+  });
+}
 function lnBudPut(){ const b = lnBudEl(); if(b.parentNode !== lnWrap) lnWrap.appendChild(b); lnBudPlace(); }
-function lnBudPlace(jump){
-  const b = lnBud.el; if(!b || !b.isConnected) return;
+// where it goes, in the page (lnWrap): x beside the ring on its side, at the wall, gone past it; y standing, hiding behind the unit
+function lnBudGeo(){
+  const b = lnBud.el; if(!b || !b.isConnected) return null;
   const c = lnWrap.querySelector('.ln-node.cur'), blk = c && c.closest('.ln-lv + div'), lv = blk && blk.previousElementSibling, u1 = blk && blk.querySelector('.ln-unit');
   const ring = lv && lv.querySelector('.ln-ring');
-  if(!ring || !u1 || !learnEl.clientWidth){ b.hidden = true; return; }
-  b.hidden = false;
-  const m = b.querySelector('tocfl-mascot'); if(m && m.getAttribute('variant') !== mascotMine()) m.setAttribute('variant', mascotMine());
-  const W = lnWrap.getBoundingClientRect(), R = ring.getBoundingClientRect(), U = u1.getBoundingClientRect();
+  if(!ring || !u1 || !learnEl.clientWidth) return null;
+  const W = lnWrap.getBoundingClientRect(), R = ring.getBoundingClientRect(), U = u1.getBoundingClientRect(), L = learnEl.getBoundingClientRect();
   const pad = parseFloat(getComputedStyle(lnWrap).paddingLeft) || 16, S = LN_BUD;
-  // the same spot across, hiding or standing: halfway between the ring and the edge, so the hop goes straight up
-  const cx = lnBud.side === 'l' ? (W.left + pad + R.left) / 2 : (R.right + W.right - pad) / 2, x = cx - W.left - S / 2;
+  const cx = lnBud.side === 'l' ? (W.left + pad + R.left) / 2 : (R.right + W.right - pad) / 2;   // halfway between the ring and the edge: the hop goes straight up
   const zh = lv.querySelector('.ln-lv-h > span'), Z = zh && zh.getBoundingClientRect();
   const feet = Z ? (Z.top + Z.bottom) / 2 : R.bottom;   // standing: feet in line with the middle of the hanzi beside it
-  const yUp = feet - W.top - S * LN_BUD_FEET, yHide = U.top - W.top - S * LN_BUD_NOSE;   // hiding: behind the first unit, the head out down to the nose
-  const y = lnBud.up ? yUp : yHide;
-  clearTimeout(lnBud.t);
-  // up: in front of the units, never covered. A hop out of hiding: it comes out from behind the unit first, then steps in front
-  if(lnBud.up && jump) lnBud.t = setTimeout(() => b.classList.toggle('up', lnBud.up), 470); else b.classList.toggle('up', lnBud.up);
-  const to = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-  b.getAnimations().forEach(a => a.cancel());
-  b.style.transform = to;
-  if(jump && !matchMedia('(prefers-reduced-motion: reduce)').matches){   // its hop of a right answer, and up on the way: straight up to its spot
-    const m = b.querySelector('tocfl-mascot');
-    if(m){ clearTimeout(m._t); m.setAttribute('pose', 'happy'); m._t = setTimeout(() => { if(m.getAttribute('pose') === 'happy') m.setAttribute('pose', 'idle'); }, 1400); }
-    const at = yy => `translate(${x.toFixed(1)}px,${yy.toFixed(1)}px)`;   // the clip crouches (0–.36 s), is in the air (.36–.69 s), lands
-    b.animate([{transform: at(yHide)}, {transform: at(yHide), offset: .5, easing: 'cubic-bezier(.25,.8,.45,1)'}, {transform: at(yUp), offset: .95}, {transform: at(yUp)}], {duration: 730});
+  // at the wall: turned on its side (head to the right), the head in from the screen's left edge down to the nose, level with the ring
+  const xw = L.left - W.left - S * (.5 - LN_BUD_NOSE) - S / 2;
+  return {x: cx - W.left - S / 2, xWall: xw, xGone: xw - S * .6, yWall: (R.top + R.bottom) / 2 - W.top - S / 2,
+    yUp: feet - W.top - S * LN_BUD_FEET, yIn: U.top - W.top + 6, below: Math.max(0, S + 6 - U.height),   /* + its soft rim */   // set off from inside the first unit: all of it behind it (the feet past its bottom cut)
+    T: (x, y, r) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${r ? ' rotate(90deg)' : ''}`};
+}
+function lnBudPlace(){   // where it stays: at the wall, or standing (moving: left to its animation)
+  const b = lnBud.el; if(!b || !b.isConnected) return;
+  const g = lnBudGeo(); b.hidden = !g; if(!g) return;
+  const m = b.querySelector('tocfl-mascot'); if(m && m.getAttribute('variant') !== mascotMine()) m.setAttribute('variant', mascotMine());
+  if(lnBud.st === 'busy') return;
+  lnBud.t.forEach(clearTimeout); lnBud.t = [];
+  b.getAnimations().forEach(a => a.cancel()); b.style.clipPath = '';
+  b.classList.add('up');   // in front of the units
+  b.style.transform = lnBud.st === 'up' ? g.T(g.x, g.yUp) : g.T(g.xWall, g.yWall, 1);
+}
+function lnBudOut(){   // the tap at the wall: off to the left, then up from behind the unit
+  const b = lnBud.el, g = lnBudGeo(); if(!g) return;
+  lnBud.st = 'busy'; lnBudWarm();
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const a = b.animate([{transform: g.T(g.xWall, g.yWall, 1)}, {transform: g.T(g.xWall + 6, g.yWall, 1), offset: .25}, {transform: g.T(g.xGone, g.yWall, 1)}], {duration: still ? 1 : 320, easing: 'ease-in', fill: 'forwards'});
+  a.onfinish = () => { b.style.transform = g.T(g.xGone, g.yWall, 1); a.cancel(); lnBud.t.push(setTimeout(lnBudJump, still ? 0 : 280)); };
+}
+function lnBudJump(){   // up from behind the first unit, on the right, with the hop: standing beside the ring
+  const b = lnBud.el;
+  const g = lnBudGeo(); if(!g){ lnBud.st = 'wall'; return; }
+  const m = b.querySelector('tocfl-mascot'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  b.classList.remove('up');   // behind the unit until it is out of it
+  b.style.transform = g.T(g.x, g.yUp);
+  if(m){ clearTimeout(m._t); m.setAttribute('pose', 'happy'); }
+  // the clip crouches (0–.36 s) unseen, then the head comes up out of the unit (.36–.69 s) and it lands.
+  // Only the transform moves (on the compositor, as smooth as the hop itself); the feet are cut at the unit's bottom by a still
+  // clip, dropped once they are up past it (behind the unit still)
+  if(!still){
+    b.style.clipPath = `inset(-90px -40px ${g.below.toFixed(1)}px -40px)`;   // only the bottom: the picture and its hop go past the box
+    b.animate([{transform: g.T(g.x, g.yIn)}, {transform: g.T(g.x, g.yIn), offset: .5, easing: 'cubic-bezier(.25,.8,.45,1)'}, {transform: g.T(g.x, g.yUp), offset: .95}, {transform: g.T(g.x, g.yUp)}], {duration: 730});
+    lnBud.t.push(setTimeout(() => { b.style.clipPath = ''; }, 450));
   }
+  lnBud.t.push(setTimeout(() => b.classList.add('up'), still ? 0 : 600));   // out of the unit (feet clear of it): in front of it
+  lnBud.t.push(setTimeout(() => { if(m && m.getAttribute('pose') === 'happy') m.setAttribute('pose', 'idle'); lnBud.st = 'up'; }, still ? 0 : 1400));   // still again: yours to tap
 }
 try{ new ResizeObserver(() => lnBudPlace()).observe(lnWrap); }catch(e){ window.addEventListener('resize', () => lnBudPlace()); }   // a unit opened or closed above it, the width changed: placed again
 // the header's "My unit" button: glides down (or up) to the lesson open now
