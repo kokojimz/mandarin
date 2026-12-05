@@ -828,7 +828,7 @@
   .ln-daily .ln-seal{ background:var(--bg); border-color:var(--border); color:var(--sub); font-size:1.15rem; }   /* plain: only Start is lit */
   .ln-daily.lit .ln-seal{ background:var(--accent); border-color:var(--accent); color:#fff; }   /* done today: lit, until tomorrow */
   .ln-daily.done{ cursor:default; }
-  .ln-daily.done .ln-r{ color:#1e9e5a; }
+  .ln-daily.done .ln-r{ color:#1e9e5a; margin-right:1px; }   /* its middle on the stars' below */
   .ln-wrap{ max-width:560px; margin:0 auto; padding:0 16px calc(36px + env(safe-area-inset-bottom,0px)); }
   .ln-head{ position:sticky; top:0; z-index:3; background:var(--bg); padding-bottom:2px; }   /* the stats, and the daily review while it is still to do: always on screen */
   .ln-dayrow{ display:flex; gap:8px; align-items:stretch; margin:6px 0 4px; }   /* the daily review and the medal side by side */
@@ -938,9 +938,9 @@
   .ln-t{ display:block; font-weight:600; font-size:.92rem; }
   .ln-s{ display:block; font-size:.78rem; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
   .ln-node.lock .ln-t{ color:var(--sub); font-weight:500; }
-  .ln-r{ flex:none; display:flex; align-items:center; color:var(--sub); }
+  .ln-r{ flex:none; display:flex; align-items:center; justify-content:center; min-width:50px; color:var(--sub); }   /* as wide as three stars: a tick or a lock sits under their middle */
   .ln-r svg{ width:17px; height:17px; }
-  .ln-stars{ display:flex; gap:1px; color:var(--border); }   /* the same star as everywhere else */
+  .ln-stars{ display:flex; gap:0; color:var(--border); }   /* the same star as everywhere else */
   .ln-stars i{ display:flex; } .ln-stars i.on{ color:var(--accent); }
   .ln-stars svg{ width:16px; height:16px; }
   .ln-skip{ border:1px solid var(--border); color:var(--text); border-radius:999px; padding:4px 11px; font-size:.75rem; font-weight:600; }
