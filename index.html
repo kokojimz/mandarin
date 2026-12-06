@@ -9571,7 +9571,7 @@ let lsStarHold = 0;
 function lsStarsHTML(stars){
   setTimeout(() => lsStarSfx(stars), 0);
   // Continue (and the button under it) shows once the last star has popped (set after lsSetGo, which runs right after this)
-  const hold = stars ? LS_STAR_START + (stars - 1) * LS_STAR_GAP + 500 : 0, tok = ++lsStarHold;
+  const hold = stars ? LS_STAR_START + (stars - 1) * LS_STAR_GAP + 1000 : 0, tok = ++lsStarHold;
   if(hold) setTimeout(() => {
     if(tok !== lsStarHold) return;
     lsGo.style.visibility = lsGo2.style.visibility = 'hidden';   // both buttons under them: not there yet (their room kept)
