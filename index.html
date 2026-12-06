@@ -319,12 +319,7 @@
   .qz-wmn{ font-style:normal; font-size:.95rem; margin-top:4px; }
   .qz-wpad{ display:flex; flex-direction:column; align-items:center; gap:10px; }
   .qz-wtools{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; }
-  .qz-wfont{ display:inline-flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
-  .qz-wfont button, .qz-wtool{ height:34px; padding:0 12px; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:.85rem; cursor:pointer; }
-  .qz-wfont button{ font-size:1rem; min-width:40px; }
-  .qz-wfont button + button{ border-left:1px solid var(--border); }
-  .qz-wf-kai{ font-family:"TOCFL Kai",serif !important; }
-  .qz-wfont button.on{ background:var(--accent); color:#fff; }
+  .qz-wtool{ height:34px; padding:0 12px; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:.85rem; cursor:pointer; }
   .qz-wtool{ border:1px solid var(--border); border-radius:10px; }
   .qz-wtool.on{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
   .qz-wtool:disabled{ opacity:.4; cursor:default; }
@@ -3631,11 +3626,10 @@ function sentenceHTML(b, filled){
   if(exTrans(b.ex)) h += `<div class="qz-sent-en">${esc(exTrans(b.ex))}</div>`;
   return h + pyLine;
 }
-// the writing quiz: a 米字格 box per character, a faint guide in 黑體 or 楷體 to trace if you want it. Every stroke is checked
-// against the character's strokes in their order (Taiwan's order from animCJK, else Make Me a Hanzi's): a stroke out of order,
-// or not like the one due, is a mistake and is wiped; 5 mistakes and the question is wrong. A character without stroke data
+// the writing quiz: a 米字格 box per character, a faint guide (in Settings › Hanzi font) to trace if you want it. Every stroke is checked
+// against the character's strokes in their order (Taiwan's order from animCJK, else Make Me a Hanzi's): a right one is drawn as
+// the right stroke; a stroke out of order, or not like the one due, is a mistake and is wiped; 5 mistakes and the question is wrong. A character without stroke data
 // (a card you made) is drawn freely, then Check shows it over the right shape and you say yourself whether it was right
-let qzWFont = null;   // the guide's font: Settings › Hanzi font at first, then the one picked here
 const WRITE_MAX_MISS = 5;
 let strokeMap = null;   // character -> its strokes' centre lines, each a list of {x, y} in a 1024 box (y up, from -124 to 900)
 function strokesOf(c){
@@ -3733,15 +3727,13 @@ const strokeMatches = (() => {
   };
 })();
 function writePad(host, chars, mark){
-  if(!qzWFont) qzWFont = HZ_FONT;
-  if(qzWFont === 'kai') hzKaiLoad();
+  if(HZ_FONT === 'kai') hzKaiLoad();
   const data = chars.map(strokesOf), checked = data.every(Boolean);   // stroke order checked (every character has its strokes), else drawn freely
   const ink = chars.map(() => []);   // per character: its strokes, each a list of [x, y] in the box (0–1)
   let at = 0, guide = false, revealed = false, cur = null, miss = 0, bad = null, badT = 0, busy = false;
   const wrap = document.createElement('div'); wrap.className = 'qz-wpad';
   const GRID = '<svg class="qz-wgrid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></svg>';
   wrap.innerHTML = `<div class="qz-wtools">
-      <span class="qz-wfont">${['hei', 'kai'].map(f => `<button type="button" data-f="${f}" lang="zh-TW" class="qz-wf-${f}">${f === 'hei' ? '黑' : '楷'}</button>`).join('')}</span>
       <button type="button" class="qz-wtool" data-a="guide">${tx('Guide')}</button>
       ${checked ? '<span class="qz-wmiss"></span>' : `<button type="button" class="qz-wtool" data-a="clear">${tx('Clear')}</button>`}
     </div>
@@ -3770,8 +3762,7 @@ function writePad(host, chars, mark){
   };
   const sync = () => {
     if(revealed) return;
-    g.textContent = chars[at]; g.className = 'qz-wg ' + qzWFont; g.hidden = !guide;
-    wrap.querySelectorAll('.qz-wfont button').forEach(b => b.classList.toggle('on', b.dataset.f === qzWFont));
+    g.textContent = chars[at]; g.className = 'qz-wg ' + HZ_FONT; g.hidden = !guide;
     wrap.querySelector('[data-a="guide"]').classList.toggle('on', guide);
     const nav = wrap.querySelector('.qz-wnav');
     nav.querySelector('span').textContent = (at + 1) + ' / ' + chars.length;
@@ -3787,7 +3778,7 @@ function writePad(host, chars, mark){
   const judge = st => {
     const strokes = data[at], num = ink[at].length;
     if(strokes && num < strokes.length && strokeMatches(st.map(([u, v]) => ({x: u * 1024, y: 900 - v * 1024})), strokes, num)){
-      ink[at].push(st);
+      ink[at].push(strokes[num].map(p => [p.x / 1024, (900 - p.y) / 1024]));   // drawn as the right stroke
       if(ink[at].length === strokes.length){   // this character is done: the next one, or the question is right
         if(at === chars.length - 1){ redraw(); sync(); mark(true); return; }
         busy = true;
@@ -3829,8 +3820,7 @@ function writePad(host, chars, mark){
   wrap.addEventListener('click', e => {
     e.stopPropagation();
     const b = e.target.closest('button'); if(!b || revealed || quizAnswered) return;
-    if(b.dataset.f){ qzWFont = b.dataset.f; if(qzWFont === 'kai') hzKaiLoad(); }
-    else if(b.dataset.a === 'guide') guide = !guide;
+    if(b.dataset.a === 'guide') guide = !guide;
     else if(b.dataset.a === 'clear'){ ink[at].length = 0; redraw(); }
     else if(b.dataset.d){ at = Math.max(0, Math.min(chars.length - 1, at + +b.dataset.d)); redraw(); }
     else if(b.classList.contains('qz-ocheck')){ reveal(); return; }
@@ -3844,7 +3834,7 @@ function writePad(host, chars, mark){
     const thumbs = chars.map((c, i) => {
       let img = '';
       if(ink[i].length){ const k = document.createElement('canvas'); k.width = k.height = px; drawInk(k.getContext('2d'), ink[i], px, px * .055); img = `<img alt="" src="${k.toDataURL()}">`; }
-      return `<span class="qz-wthumb">${GRID}<span class="qz-wg ${qzWFont}" lang="zh-TW">${esc(c)}</span>${img}</span>`;
+      return `<span class="qz-wthumb">${GRID}<span class="qz-wg ${HZ_FONT}" lang="zh-TW">${esc(c)}</span>${img}</span>`;
     }).join('');
     wrap.innerHTML = `<div class="qz-wthumbs">${thumbs}</div>` + (checked ? '' : `<div class="qz-wq">${tx('Did you write it right?')}</div>
       <div class="qz-wmark"><button type="button" class="cf-btn qz-wno">${tx('Wrong')}</button><button type="button" class="cf-btn cf-yes qz-wyes">${tx('Right')}</button></div>`);
