@@ -9507,7 +9507,7 @@ function lsAnswer(q, opts, i){
   lsJudge(q, ok);
 }
 lsGo2.onclick = () => {   // the results' second button: passed, the lesson again; not passed, back to the path
-  if(!LS || !LS.done) return;
+  if(!LS || !LS.done || lsGo2.style.visibility) return;
   LS.retry = LS.retry ? null : LS.l; lsGo2.hidden = true; lsClose();   // not passed: Try again set a retry, this one drops it
 };
 lsGo.onclick = () => {
@@ -9570,12 +9570,12 @@ const LS_STAR_GAP = 450, LS_STAR_START = 350;
 let lsStarHold = 0;
 function lsStarsHTML(stars){
   setTimeout(() => lsStarSfx(stars), 0);
-  // Continue waits, greyed out, until the last star has popped (set after lsSetGo, which runs right after this)
+  // Continue (and the button under it) shows once the last star has popped (set after lsSetGo, which runs right after this)
   const hold = stars ? LS_STAR_START + (stars - 1) * LS_STAR_GAP + 500 : 0, tok = ++lsStarHold;
   if(hold) setTimeout(() => {
     if(tok !== lsStarHold) return;
-    lsGo.disabled = true;
-    setTimeout(() => { if(tok === lsStarHold && LS && LS.done) lsGo.disabled = false; }, hold);
+    lsGo.style.visibility = lsGo2.style.visibility = 'hidden';   // both buttons under them: not there yet (their room kept)
+    setTimeout(() => { if(tok === lsStarHold && LS && LS.done) lsGo.style.visibility = lsGo2.style.visibility = ''; }, hold);
   }, 0);
   return `<div class="ls-stars">${[1, 2, 3].map(k => `<span class="${k <= stars ? 'on pop' : ''}"${k <= stars ? ` style="animation-delay:${LS_STAR_START + (k - 1) * LS_STAR_GAP}ms"` : ''}>${lnIcon.star}</span>`).join('')}</div>`;
 }
@@ -9642,7 +9642,7 @@ function lsFinish(){
   if(!passed){ lsSetGo(tx('Try again')); LS.retry = l; }
   else lsSetGo(tx('Continue'));
   // under it, the other way out: passed, once more (for more stars); not passed, later
-  if(mode !== 'daily'){ lsGo2.textContent = passed ? tx('Repeat') : tx('Later'); lsGo2.hidden = false; }   // the daily review: nothing left to go over
+  if(mode !== 'daily'){ lsGo2.textContent = passed ? tx('Repeat') : tx('Later'); lsGo2.hidden = false; lsGo2.style.visibility = ''; }   // the daily review: nothing left to go over
   if(mode === 'test' && passed){ const m = lnMedalOf(lnLoad()); if(m !== medal0 && m !== 'q') lsMedalShow(m); }
 }
 // a new medal: shown big over the results first, at once (rays turning behind it), the bear's cheering waits for Continue
@@ -9680,7 +9680,7 @@ lessonEl.querySelector('#lsClose').onclick = lsQuit;
 document.addEventListener('keydown', e => {
   if(!lessonEl.classList.contains('on') || !learnEl.classList.contains('on') || cfOverlay.classList.contains('on')) return;   // (Learn swiped away: the keys are the cards')
   if(e.key === 'Escape'){ e.preventDefault(); lsQuit(); return; }
-  if(e.key === 'Enter' && !lsGo.disabled){ e.preventDefault(); lsGo.click(); return; }
+  if(e.key === 'Enter' && !lsGo.disabled && !lsGo.style.visibility){ e.preventDefault(); lsGo.click(); return; }   // not while it is hidden
   const n = +e.key; if(n >= 1 && n <= 4){ const b = lsBody.querySelectorAll('.ls-opt')[n - 1]; if(b && !b.disabled) b.click(); }
 });
 </script>
