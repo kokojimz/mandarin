@@ -8591,7 +8591,7 @@ const LN_TIME_PART = new Set('這 那 個 幾 天 下 上 每 星期 禮拜 月 
 const LN_SUBJ_W = new Set('我 你 您 妳 他 她 它 我們 你們 妳們 他們 她們 咱們 大家'.split(' '));
 // not a subject (a word before a time phrase that isn't one: 請問現在…, 老師說明天…, 非洲的夏天…)
 const LN_NOT_SUBJ = new Set('請問 請 如果 要是 假如 等到 等 說 是 到 從 在 這 那 的 了 也 都 還 就 才 又 再 比 跟 和 給'.split(' '));
-const LN_KIN_W = new Set('媽 爸 媽媽 爸爸 哥 哥哥 姊 姊姊 姐姐 弟 弟弟 妹 妹妹 老師 朋友 同學'.split(' '));
+const LN_KIN_W = new Set('媽 爸 媽媽 爸爸 哥 哥哥 姊 姊姊 姐姐 弟 弟弟 妹 妹妹 老師 朋友 同學 女兒 兒子 孩子 小孩 太太 先生 丈夫 妻子 老公 老婆 爺爺 奶奶 外公 外婆 家人 男朋友 女朋友 室友 同事 老闆'.split(' '));
 const LN_CONJ_W = new Set('如果 要是 假如 雖然 因為 只要 既然 即使 就算 不管 不論 萬一 由於'.split(' '));
 const LN_SAYS_W = new Set('恐怕 到底 也許 或許 其實 於是 因此'.split(' '));   // free to stand before or after who: 他恐怕… ↔ 恐怕他…, 於是我們… ↔ 我們於是…
 const LN_GEI_V = [['打電話'], ['打', '電話'], ['打', '個', '電話'], ['寫信'], ['寫', '信'], ['回信'], ['回電話']];
@@ -8607,7 +8607,7 @@ function lnTimeLen(w, i, wordsOnly){
   }
   return 0;
 }
-const lnSubjLen = (w, i) => LN_SUBJ_W.has(w[i]) ? (LN_KIN_W.has(w[i + 1]) && /^(我|你|他|她)$/.test(w[i]) && w[i + 1] !== '朋友' ? 2 : 1) : 0;   // 我, 我媽
+const lnSubjLen = (w, i) => !LN_SUBJ_W.has(w[i]) ? 0 : /^(我|你|妳|他|她|我們|你們|他們|她們)$/.test(w[i]) ? (LN_KIN_W.has(w[i + 1]) && w[i + 1] !== '朋友' ? 2 : w[i + 1] === '的' && LN_KIN_W.has(w[i + 2]) && w[i + 2] !== '朋友' ? 3 : 1) : 1;   // 我, 我媽, 她女兒, 我的女兒
 const LN_GREET = new Set(['您好', '你好', '你們好', '大家好', '早安', '午安', '晚安', '早', '您早', '謝謝', '謝謝你', '謝謝您', '再見', '對不起', '好久不見', '新年快樂', '生日快樂']);
 const LN_TITLE = new Set(['先生', '小姐', '太太', '老師', '同學', '醫生', '經理', '阿姨', '叔叔', '伯伯', '老闆', '教授', '主任', '校長']);
 const LN_KIN_CALL = new Set(['媽', '爸', '媽媽', '爸爸', '哥', '哥哥', '姊姊', '姐姐', '弟弟', '妹妹', '奶奶', '爺爺', '外婆', '外公', '老師', '大家', '各位']);
