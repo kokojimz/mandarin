@@ -830,17 +830,7 @@
   .ln-daily.lit .ln-seal{ background:var(--accent); border-color:var(--accent); color:#fff; }   /* done today: lit, until tomorrow */
   .ln-daily.done{ cursor:default; }
   .ln-daily.done .ln-r{ color:#1e9e5a; margin-right:1px; }   /* its middle on the stars' below */
-  .ln-wrap{ max-width:560px; margin:0 auto; padding:0 16px calc(36px + env(safe-area-inset-bottom,0px)); position:relative; }
-  /* your bear at the level you are in: hiding behind its first unit (only the top of the head, down to the nose), or up beside
-     the ring after a tap. Under the units and under the sticky top */
-  /* .ln-bud: a frame over the page down to the bottom of the first unit, cutting the bear there while it is behind the unit
-     (peeking, or on its way up); open (nothing cut) and in front of the units once it stands */
-  .ln-bud{ position:absolute; left:0; top:0; right:0; height:0; z-index:0; overflow:hidden; pointer-events:none; }
-  .ln-bud.up{ z-index:2; overflow:visible; }
-  .ln-bud[hidden]{ display:none; }
-  .ln-bud-b{ position:absolute; left:0; top:0; width:84px; height:84px; pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
-  .ln-bud-b tocfl-mascot{ display:block; width:100%; height:100%; pointer-events:none; }
-  .ln-unit{ z-index:1; }
+  .ln-wrap{ max-width:560px; margin:0 auto; padding:0 16px calc(36px + env(safe-area-inset-bottom,0px)); }
   .ln-head{ position:sticky; top:0; z-index:3; background:var(--bg); padding-bottom:2px; }   /* the stats, and the daily review while it is still to do: always on screen */
   .ln-dayrow{ display:flex; gap:8px; align-items:stretch; margin:6px 0 4px; }   /* the daily review and the medal side by side */
   .ln-dayrow .ln-daily{ flex:1; min-width:0; min-height:64px; margin:0; }   /* as tall as the medal's square */
@@ -915,6 +905,7 @@
     font-family:inherit; font-size:.85rem; font-weight:700; line-height:1; cursor:pointer; flex:none; -webkit-tap-highlight-color:transparent; }   /* like End in a quiz */
   .ln-reset:active{ opacity:.6; }
   .ln-lv{ margin:18px 0 4px; }
+  .ln-head + .ln-lv, .ln-head + .ln-dayrow + .ln-lv{ margin-top:30px; }   /* N1 under the cards: as much air over its ring as the others have under the test before them */
   .ln-lv-h{ display:flex; flex-direction:column; align-items:center; gap:0; text-align:center; }   /* the level in the middle, its name under it */
   .ln-ring{ position:relative; width:76px; height:76px; display:grid; place-items:center; margin-bottom:4px; }   /* the level's lessons done, round its name */
   .ln-ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
@@ -922,8 +913,6 @@
   .ln-ring circle.on{ stroke:var(--accent); stroke-linecap:round; }
   .ln-ring b{ position:relative; font-size:1.35rem; }
   .ln-lv-h span{ color:var(--sub); font-size:.8rem; }
-  .ln-bar{ height:8px; border-radius:9px; background:var(--border); margin-top:8px; overflow:hidden; }
-  .ln-bar i{ display:block; height:100%; background:var(--accent); border-radius:9px; }
   .ln-unit{ margin:16px 0 0; padding:12px 12px; border-radius:14px; background:var(--card-bg); border:1px solid var(--border); }
   .ln-unit[data-u]{ position:relative; padding-right:110px; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; }
   .ln-unit[data-u]:active{ opacity:.8; }
@@ -7774,7 +7763,6 @@ function lnRender(){
   });
   html += `</div><div class="ln-end">TOCFL ${LN_LEVELS[0]} → ${LN_LEVELS[LN_LEVELS.length - 1]} · ${tx('{0} lessons', list.filter(l => l.words).length)}</div>`;
   lnWrap.innerHTML = html;
-  lnBudPut();   // the bear: back in, at the level you are in
   if(learnEl.style.visibility === 'visible' || learnEl.classList.contains('on')) lnTlFit(), lnTlSpot();   // on screen: measured now; hidden: when shown (lnShow), not a layout for nothing
 }
 // the road of medals, N1 to the last level: one per level test (taken any time, to skip ahead), coloured once earned,
@@ -7849,94 +7837,7 @@ function lnScrollToCur(){
   if(c && c.closest('.ln-path.shut')) c = c.closest('.ln-path').previousElementSibling;   // its unit closed: the unit's head instead
   learnEl.scrollTop = c ? Math.max(0, learnEl.scrollTop + c.getBoundingClientRect().top - learnEl.getBoundingClientRect().top - learnEl.clientHeight / 2 + 30) : 0;   // measured on screen (offsetTop is only inside its unit)
 }
-function lnShow(){ lnRender(); learnEl.style.visibility = 'visible'; lnScrollToCur(); lnTlFit(); lnTlSpot(); lnBudPlace(); }
-// ---- your bear in Learn: it peeks over the first unit of the level you are in (its head out down to the nose), on the left
-// or the right (picked at random), halfway between the ring and the edge. A tap: it ducks behind the unit, then comes up with
-// its hop of a right answer, straight up, and stands beside the ring. Only then is it yours to play with: a tap, it waves;
-// held, the choice of bear and voice (as a lesson's bear). Scrolled out of sight: back to peeking, on a side picked again.
-const LN_BUD = 84, LN_BUD_NOSE = .395, LN_BUD_FEET = .93;   // its size; the nose's bottom and the feet in its box (of its height)
-const lnBud = {el: null, b: null, st: 'peek', side: Math.random() < .5 ? 'l' : 'r', seen: false, t: [], hold: 0};   // st: 'peek', 'busy' moving, 'up' standing
-function lnBudEl(){
-  if(lnBud.el) return lnBud.el;
-  const f = document.createElement('div'); f.className = 'ln-bud';
-  const b = document.createElement('div'); b.className = 'ln-bud-b'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', mascotName());
-  b.innerHTML = mascotHTML(mascotMine(), 'idle'); f.appendChild(b);
-  // held, only when standing: Pick your buddy
-  let x0 = 0, y0 = 0; const stop = () => clearTimeout(lnBud.hold);
-  b.addEventListener('pointerdown', e => { b._held = false; stop(); if(lnBud.st !== 'up') return; x0 = e.clientX; y0 = e.clientY; lnBud.hold = setTimeout(() => { b._held = true; bpOpen(); }, 500); });
-  b.addEventListener('pointermove', e => { if(Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 12) stop(); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop));
-  b.addEventListener('contextmenu', e => e.preventDefault());
-  b.addEventListener('click', e => {
-    e.stopPropagation(); if(b._held){ b._held = false; return; }
-    if(lnBud.st === 'peek') lnBudOut();
-    else if(lnBud.st === 'up'){ const m = b.querySelector('tocfl-mascot'); if(m) m.play('hello'); }   // moving: nothing
-  });
-  lnBud.el = f; lnBud.b = b;
-  setTimeout(lnBudWarm, 1500);
-  // out of sight (scrolled away under the top or off the bottom): peeking again, on a side picked anew
-  const io = new IntersectionObserver(es => es.forEach(x => {
-    if(x.isIntersecting){ lnBud.seen = true; return; }
-    if(!lnBud.seen || lnBud.st === 'busy') return;
-    lnBud.seen = false; lnBud.st = 'peek'; lnBud.side = Math.random() < .5 ? 'l' : 'r'; lnBudPlace();
-  }), {root: learnEl, threshold: 0});
-  io.observe(b);
-  return f;
-}
-// its hop and its wave, made ready to draw beforehand: a sheet's first draw (decoding it) stalls the hop
-function lnBudWarm(){
-  ['happy', 'wave'].forEach(k => {
-    const sh = mascotSheet(k, mascotMine());
-    const go = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 2; c.getContext('2d').drawImage(sh.img, 0, 0, 2, 2, 0, 0, 2, 2); }catch(e){} };
-    if(sh.ready) go(); else sh.wait.push(go);
-  });
-}
-function lnBudPut(){ const f = lnBudEl(); if(f.parentNode !== lnWrap) lnWrap.appendChild(f); lnBudPlace(); }
-// where it goes, in the page (lnWrap): x beside the ring on its side; y standing, peeking, in (all of it behind the unit); cut: the unit's bottom
-function lnBudGeo(){
-  const f = lnBud.el; if(!f || !f.isConnected) return null;
-  const c = lnWrap.querySelector('.ln-node.cur'), blk = c && c.closest('.ln-lv + div'), lv = blk && blk.previousElementSibling, u1 = blk && blk.querySelector('.ln-unit');
-  const ring = lv && lv.querySelector('.ln-ring');
-  if(!ring || !u1 || !learnEl.clientWidth) return null;
-  const W = lnWrap.getBoundingClientRect(), R = ring.getBoundingClientRect(), U = u1.getBoundingClientRect();
-  const pad = parseFloat(getComputedStyle(lnWrap).paddingLeft) || 16, S = LN_BUD;
-  const cx = lnBud.side === 'l' ? (W.left + pad + R.left) / 2 : (R.right + W.right - pad) / 2;   // halfway between the ring and the edge: straight up and down
-  const zh = lv.querySelector('.ln-lv-h > span'), Z = zh && zh.getBoundingClientRect();
-  const feet = Z ? (Z.top + Z.bottom) / 2 : R.bottom;   // standing: feet in line with the middle of the hanzi beside it
-  return {x: cx - W.left - S / 2, yUp: feet - W.top - S * LN_BUD_FEET, yPeek: U.top - W.top - S * LN_BUD_NOSE, yIn: U.top - W.top + 6, cut: U.bottom - W.top,
-    T: (x, y) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`};
-}
-function lnBudFrame(g, up){ const f = lnBud.el; f.style.height = g.cut.toFixed(1) + 'px'; f.classList.toggle('up', up); }
-function lnBudPlace(){   // where it stays: peeking or standing (moving: left to its animation)
-  const f = lnBud.el, b = lnBud.b; if(!f || !f.isConnected) return;
-  const g = lnBudGeo(); f.hidden = !g; if(!g) return;
-  const m = b.querySelector('tocfl-mascot'); if(m && m.getAttribute('variant') !== mascotMine()) m.setAttribute('variant', mascotMine());
-  if(lnBud.st === 'busy'){ f.style.height = g.cut.toFixed(1) + 'px'; return; }
-  lnBud.t.forEach(clearTimeout); lnBud.t = [];
-  b.getAnimations().forEach(a => a.cancel());
-  lnBudFrame(g, lnBud.st === 'up');
-  b.style.transform = lnBud.st === 'up' ? g.T(g.x, g.yUp) : g.T(g.x, g.yPeek);
-}
-function lnBudOut(){   // the tap while peeking: down behind the unit, then up with the hop
-  const b = lnBud.b, g = lnBudGeo(); if(!g) return;
-  lnBud.st = 'busy'; lnBudWarm();
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const a = b.animate([{transform: g.T(g.x, g.yPeek)}, {transform: g.T(g.x, g.yIn)}], {duration: still ? 1 : 180, easing: 'ease-in', fill: 'forwards'});
-  a.onfinish = () => { b.style.transform = g.T(g.x, g.yIn); a.cancel(); lnBud.t.push(setTimeout(lnBudJump, still ? 0 : 220)); };
-}
-function lnBudJump(){   // up from behind the unit with the hop, straight up: standing beside the ring
-  const b = lnBud.b, g = lnBudGeo(); if(!g){ lnBud.st = 'peek'; return; }
-  const m = b.querySelector('tocfl-mascot'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  lnBudFrame(g, false);   // cut at the unit's bottom, behind it, until it is out
-  b.style.transform = g.T(g.x, g.yUp);
-  if(m){ clearTimeout(m._t); m.setAttribute('pose', 'happy'); }
-  // the clip crouches (0–.36 s) unseen, then the head comes up out of the unit (.36–.69 s) and it lands. Only the transform moves:
-  // on the compositor, as smooth as the hop itself
-  if(!still) b.animate([{transform: g.T(g.x, g.yIn)}, {transform: g.T(g.x, g.yIn), offset: .5, easing: 'cubic-bezier(.25,.8,.45,1)'}, {transform: g.T(g.x, g.yUp), offset: .95}, {transform: g.T(g.x, g.yUp)}], {duration: 730});
-  lnBud.t.push(setTimeout(() => lnBudFrame(g, true), still ? 0 : 600));   // out of the unit, feet clear of it: in front, nothing cut
-  lnBud.t.push(setTimeout(() => { if(m && m.getAttribute('pose') === 'happy') m.setAttribute('pose', 'idle'); lnBud.st = 'up'; }, still ? 0 : 1400));   // still again: yours to tap
-}
-try{ new ResizeObserver(() => lnBudPlace()).observe(lnWrap); }catch(e){ window.addEventListener('resize', () => lnBudPlace()); }   // a unit opened or closed above it, the width changed: placed again
+function lnShow(){ lnRender(); learnEl.style.visibility = 'visible'; lnScrollToCur(); lnTlFit(); lnTlSpot(); }
 // the header's "My unit" button: glides down (or up) to the lesson open now
 function lnJump(){
   const c = lnWrap.querySelector('.ln-node.cur'), sh = c && c.closest('.ln-path.shut');
@@ -9313,7 +9214,6 @@ function bpPick(v){
   document.querySelectorAll('.ls-bear tocfl-mascot').forEach(m => m.setAttribute('variant', m.closest('.ls-bear.b') ? mascotOther() : v));
   document.querySelectorAll('.ls-hint span').forEach(h => h.textContent = tx('Tap {0} to hear it again', mascotName()));
   document.querySelectorAll('img.bear-ic').forEach(i => i.src = bearHead());
-  document.querySelectorAll('.ln-bud-b tocfl-mascot').forEach(m => m.setAttribute('variant', v));
 }
 const lsBearSVG = b => mascotHTML(b ? mascotOther() : mascotMine(), 'idle', 'msc');   // your bear; b: a dialog's second voice, the other bear
 let lsBearT = null;
