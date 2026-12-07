@@ -314,34 +314,32 @@
   .qz-sent-en.qz-otr{ margin:0 0 10px; color:var(--text); font-size:1.05rem; line-height:1.4; font-style:normal; }   /* the translation: the question, so bigger than the small grey lines */
   .qz-ocheck{ flex:none; height:48px; margin-top:4px; font-size:1rem; font-weight:400; }
   .qz-ocheck:disabled{ opacity:.4; }
-  /* the writing quiz: pinyin and meaning as the question, a 米字格 box to draw in, a faint guide (黑 / 楷) to trace if you like */
-  .qz-wpy{ font-size:1.5rem; font-weight:700; line-height:1.3; }
-  .qz-wmn{ font-style:normal; font-size:.95rem; margin-top:4px; }
+  /* the writing quiz: pinyin and meaning as the question, a 米字格 box to draw in, its faint outline to trace */
   .qz-wpad{ display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .qz-wtools{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; }
-  .qz-wtool{ height:34px; padding:0 12px; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:.85rem; cursor:pointer; }
-  .qz-wtool{ border:1px solid var(--border); border-radius:10px; }
-  .qz-wtool.on{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
-  .qz-wtool:disabled{ opacity:.4; cursor:default; }
-  .qz-wbox, .qz-wthumb{ position:relative; display:block; aspect-ratio:1; border:1.5px solid var(--border); border-radius:10px; overflow:hidden; }
+  .qz-wbox{ position:relative; display:block; aspect-ratio:1; border:1.5px solid var(--border); border-radius:10px; overflow:hidden; }
   .qz-wbox{ width:min(230px, 100%); touch-action:none; }
-  .qz-whw, .qz-wsvg, .qz-wthumb .qz-wanim{ position:absolute; inset:0; width:100%; height:100%; }
+  .qz-whw, .qz-wch, .qz-wsvg, .qz-wanim{ position:absolute; inset:0; width:100%; height:100%; }
   .qz-whw{ touch-action:none; cursor:crosshair; }
   .qz-whw svg{ display:block; }
   .qz-wsvg{ fill:var(--text); padding:5%; box-sizing:border-box; }
   .qz-wtxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2.6rem; line-height:1; }
   .qz-wload{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.85rem; color:var(--sub); }  .qz-wgrid{ position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--border); stroke-width:.6; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; }
-  .qz-wnav{ display:flex; align-items:center; gap:14px; font-size:.85rem; color:var(--sub); }
-  .qz-wnav[hidden]{ display:none; }
-  .qz-wthumbs{ display:flex; justify-content:center; gap:8px; width:100%; }
-  .qz-wthumb{ flex:0 1 96px; min-width:0; }
-  .qz-wthumbs.ok .qz-wthumb{ border-color:#1e9e5a; box-shadow:0 0 0 1px #1e9e5a; }
-  .qz-wthumbs.bad .qz-wthumb{ border-color:#d64545; box-shadow:0 0 0 1px #d64545; }
-  .qz-wthumb .qz-wanim{ background:var(--card-bg); }   /* ▶: over the answer while it plays */
+  .qz-wanim{ background:var(--card-bg); }   /* ▶: over the answer while it plays */
+  .qz-whw[hidden], .qz-wch[hidden]{ display:none; }
+  .qz-wres.ok{ border-color:#1e9e5a; box-shadow:0 0 0 1px #1e9e5a; }
+  .qz-wres.bad{ border-color:#d64545; box-shadow:0 0 0 1px #d64545; }
+  .qz-wtabs{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+  .qz-wtab{ width:44px; height:44px; padding:0; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text);
+    display:inline-flex; align-items:center; justify-content:center; font:inherit; font-size:1.4rem; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .qz-wtab.on{ background:var(--accent); color:#fff; border-color:var(--accent); }   /* the one shown, like a chosen group */
   .qz-wanim svg{ display:block; }
-  .qz-wplay{ height:40px; padding:0 18px; font-size:.95rem; font-weight:400; }
-  .qz-wmiss{ min-width:58px; font-size:.85rem; color:var(--sub); text-align:center; font-variant-numeric:tabular-nums; }
-  .qz-wmiss.some{ color:#d64545; }
+  .qz-wplay, .qz-wcard{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:110px; height:38px; padding:0 10px; white-space:nowrap; border:1px solid var(--border); border-radius:19px;
+    background:transparent; color:var(--text); font:inherit; font-size:.9rem; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .qz-wplay:active, .qz-wcard:active{ background:var(--border); }
+  .qz-wmiss{ display:flex; align-items:center; justify-content:center; gap:7px; height:38px; }   /* the mistakes: a dot each, red once made */
+  .qz-wmiss i{ flex:none; width:9px; height:9px; border-radius:50%; background:rgba(127,127,127,.4); transition:background .2s; }
+  .qz-wmiss i.x{ background:#d64545; }
+  .qz-wbtns{ display:flex; justify-content:center; gap:10px; }
   .gp-row[aria-disabled="true"]{ opacity:.45; cursor:default; }
 
   .qz-opt.wrong{ background:#d64545; color:#fff; border-color:#d64545; }
@@ -1552,7 +1550,7 @@ const LS_LANG = 'tocfl-lang-v1';
 let LANG = 'en';
 try{ if(localStorage.getItem(LS_LANG) === 'id') LANG = 'id'; }catch(e){}
 MEAN_ID.forEach((m, i) => { D[i].mi = m; });
-const ID_TEXT = {"Write the word": "Menulis kata", "Write this word.": "Tulis kata ini.", "Guide": "Panduan", "Loading…": "Memuat…", "Needs an internet connection": "Perlu koneksi internet", "Repeat": "Ulangi", "Later": "Nanti saja", "Key words": "Kata kunci", "Why": "Kenapa", "Hanzi font": "Font hanzi", "Listening questions are skipped while the voice is off": "Soal mendengarkan dilewati selama suara mati", "Slow": "Pelan", "Normal": "Normal", "Fast": "Cepat", "OK, got it": "Oke, aku tahu", "Gemini is busy, trying another model…": "Gemini sedang sibuk, mencoba model lain…", "Gemini is busy right now. Try again in a moment.": "Gemini sedang sibuk. Coba lagi sebentar lagi.","Share": "Bagikan", "Original (tap for the translation)": "Asli (ketuk untuk terjemahan)", "Translation (tap for the original)": "Terjemahan (ketuk untuk yang asli)", "Gemini\u2019s voice is not available right now.": "Suara Gemini sedang tidak tersedia.", "Copied.": "Disalin.","Photo translation": "Terjemahan foto", "Translation": "Terjemahan", "Original": "Asli", "New photo": "Foto lagi", "Words": "Kosakata", "Learn": "Belajar", "Cards": "Kartu", "Level test": "Ujian level", "Days in a row": "Hari berturut-turut", "Daily goal": "Target harian", "New medal!": "Medali baru!", "You passed the {0} test.": "Kamu lulus ujian {0}.", "Stars": "Bintang", "My unit": "Ke unit", "Unit {0}": "Unit {0}", "{0} test": "Ujian {0}", "Lesson {0}": "Pelajaran {0}", "{0} lessons": "{0} pelajaran", "Finish the lesson before it first": "Selesaikan dulu pelajaran sebelumnya", "{0} words": "{0} kata", "Gemini’s voice quota is used up: the phone’s voice is used instead.": "Kuota suara Gemini habis, sekarang pakai suara HP.", "Tap the photo to enlarge it": "Ketuk foto untuk memperbesar", "Open card": "Buka kartu", "Gemini API key": "Kunci API Gemini", "Free from Google AI Studio. The photo is sent to Google to be read; the key stays in this browser.": "Gratis dari Google AI Studio. Foto dikirim ke Google untuk dibaca; kuncinya hanya tersimpan di browser ini.", "Remove": "Hapus", "Save": "Simpan", "That doesn\u2019t look like an API key.": "Itu sepertinya bukan kunci API.", "Reading the photo…": "Membaca foto…", "No internet connection.": "Tidak ada internet.", "The free quota is used up for now. Try again later.": "Kuota gratis sedang habis. Coba lagi nanti.", "The API key doesn\u2019t work.": "Kunci API tidak bisa dipakai.", "The photo couldn\u2019t be read. Try again.": "Foto tidak bisa dibaca. Coba lagi.","Analyze a sentence": "Analisis kalimat", "Take a photo, hold the text and tap Copy (Live Text), then paste it here.": "Foto teksnya, tahan teksnya lalu ketuk Salin (Teks Langsung), lalu tempel di sini.", "Paste Chinese text here…": "Tempel teks Mandarin di sini…", "Paste": "Tempel", "Clear": "Hapus", "No Chinese text found.": "Tidak ada teks Mandarin.", "A greyed-out word is not one of the cards: its meaning is put together from its parts, a guess.": "Kata yang redup tidak ada di kartu: artinya gabungan arti per bagian, hanya perkiraan.", "Only the first 1500 characters are shown.": "Hanya 1500 karakter pertama yang ditampilkan.", "Hold the box and tap Paste.": "Tahan kotaknya lalu ketuk Tempel.", "Analyze this sentence": "Analisis kalimat ini","The cards are shuffled, choose how to sort them again.": "Kartu sedang acak, pilih cara mengurutkannya lagi.", "Sort (cards are shuffled)": "Urutkan (kartu sedang diacak)", "Read aloud": "Bacakan", "Read aloud automatically": "Bacakan otomatis", "Give up": "Menyerah", "Try again": "Coba lagi", "Read again": "Baca ulang", "Skipped while the voice is off": "Dilewati selama suara mati", "Arrange the words": "Merangkai kata", "Tap the words in the right order.": "Ketuk kata-katanya sesuai urutan yang benar.", "Listen and type the pinyin.": "Dengarkan lalu ketik pinyinnya.", "Group order": "Urutan grup", "Tap your groups in the order you want them.": "Ketuk grupmu sesuai urutan yang kamu mau.", "Each tab becomes a group named after it. The columns, from left to right:": "Setiap tab jadi satu grup dengan nama tab itu. Urutan kolom dari kiri ke kanan:", "* Required. Pinyin: yìn ní rén or yin4 ni2 ren2.": "* Wajib. Pinyin: yìn ní rén atau yin4 ni2 ren2.", "More sentences: repeat the row, change only the sentence.": "Lebih dari satu kalimat: ulangi barisnya, ganti kalimatnya saja.", "A sentence needs the word, its pinyin and an English translation.": "Kalimat harus memuat kata dan pinyinnya, serta terjemahan Inggris.", "Make an empty group, a synced group, or star many cards at once.": "Buat grup kosong, grup sinkron, atau beri bintang ke banyak kartu sekaligus.", "Synced": "Sinkron", "Starred": "Berbintang", "Group 1": "Grup 1", "Your synced groups": "Grup sinkronmu", "Upload an Excel file or paste a Google Sheets link.": "Upload file Excel atau tempel link Google Sheets.", "File format": "Format file", "For Excel and Google Sheets. Every tab is read. The columns, from left to right:": "Untuk Excel dan Google Sheets. Semua tab dibaca. Urutan kolom dari kiri ke kanan:", "* An empty group cell uses the group above. Each group in the file becomes a new group.": "* Sel grup yang kosong ikut grup di atasnya. Setiap grup di file jadi grup baru.", "Fullscreen": "Layar penuh", "Excel file": "File Excel", "Upload Excel": "Upload Excel", "Create new": "Buat baru", "Choose the groups to add.": "Pilih grup yang mau ditambahkan.", "This group will be added.": "Grup ini akan ditambahkan.", "Not found: {0}": "Tidak ditemukan: {0}", "Choose at least one group.": "Pilih minimal satu grup.", "No hanzi were found in this sheet.": "Tidak ada hanzi di sheet ini.", "Google Sheets link": "Link Google Sheets", "Show groups": "Tampilkan grup", "Hide groups": "Sembunyikan grup", "Pinyin tones": "Nada pinyin", "As spoken": "Sesuai ucapan", "Dictionary": "Kamus", "All quizzes": "Semua kuis", "Previous quiz": "Kuis sebelumnya", "Next quiz": "Kuis berikutnya", "No results for this quiz yet.": "Belum ada hasil untuk kuis ini.", "Settings": "Pengaturan", "Shuffle": "Acak", "Reveal / hide all": "Buka / tutup semua", "Start quiz": "Mulai kuis", "Start": "Mulai", "漢字 / pīnyīn / meaning…": "漢字 / pīnyīn / arti…", "Search by hanzi, pinyin or meaning": "Cari berdasarkan hanzi, pinyin, atau arti", "Found a bug?": "Nemu bug?", "Cancel": "Batal", "Check": "Periksa", "OK": "OK", "{0} — hold to rename or delete": "{0} — tahan untuk ganti nama atau hapus", "All": "Semua", "New group": "Grup baru", "Pinyin of the word": "Pinyin kata", "Fill in the blank": "Isi bagian kosong", "Meaning of the word": "Arti kata", "Which meaning matches this word?": "Arti mana yang sesuai dengan kata ini?", "Multiple choice": "Pilihan ganda", "Type it": "Ketik", "Quiz": "Kuis", "Choose how you want to be quizzed.": "Atur cara kuis yang kamu inginkan.", "Question": "Soal", "Card display": "Tampilan kartu", "Show the word": "Tampilkan kata", "Hide the word": "Sembunyikan kata", "Answer": "Jawaban", "Choices": "Jumlah pilihan", "Tones in typed pinyin": "Nada pada pinyin yang diketik", "Must match": "Harus tepat", "Ignore": "Abaikan", "Time per card": "Waktu per kartu", "Off": "Mati", "{0}s": "{0} dtk", "Exit quiz mode?": "Keluar dari mode kuis?", "Exiting quiz mode will reset your quiz score.": "Keluar dari mode kuis akan mengatur ulang skormu.", "Exit": "Keluar", "Type the missing word.": "Ketik kata yang hilang.", "Which word fills the blank?": "Kata mana yang mengisi bagian kosong?", "Type the pinyin of this word.": "Ketik pinyin kata ini.", "Which pinyin matches this word?": "Pinyin mana yang sesuai dengan kata ini?", "Delete": "Hapus", "Edit": "Ubah", "Bookmark": "Penanda", "Add to group": "Tambahkan ke grup", "Play pronunciation": "Putar pelafalan", "Stop": "Berhenti", "Delete card?": "Hapus kartu?", "The card \"{0}\" will be deleted from \"{1}\". This cannot be undone.": "Kartu \"{0}\" akan dihapus dari \"{1}\". Tindakan ini tidak bisa dibatalkan.", "Continue from {0}": "Lanjutkan dari {0}", "Remove bookmark?": "Hapus penanda?", "The card \"{0}\" will no longer be marked as your bookmark.": "Kartu \"{0}\" tidak akan ditandai lagi sebagai penandamu.", "Change bookmark?": "Ganti penanda?", "Your current bookmark on \"{0}\" will be replaced with this card.": "Penandamu saat ini di \"{0}\" akan diganti dengan kartu ini.", "Your current bookmark will be replaced with this card.": "Penandamu saat ini akan diganti dengan kartu ini.", "Change": "Ganti", "Set bookmark?": "Pasang penanda?", "This card will be marked as your bookmark so you can jump back to it later.": "Kartu ini akan ditandai sebagai penanda supaya kamu bisa kembali ke sini nanti.", "Set": "Pasang", "Taiwan": "Taiwan", "China": "Tiongkok", "Singapore": "Singapura", "Automatic": "Otomatis", "Voice": "Jenis suara", "Tap a voice to hear it.": "Ketuk suara untuk mendengarnya.", "No Chinese voices were found on this device.": "Tidak ada suara bahasa Mandarin di perangkat ini.", "Tap and hold a card for details": "Ketuk dan tahan kartu untuk lihat detail", "Prev": "Kembali", "Next": "Lanjut", "Jump to page {0}-{1}": "Lompat ke halaman {0}-{1}", "Jump to a page between {0} and {1}": "Lompat ke halaman antara {0} dan {1}", "Page number {0} to {1}": "Nomor halaman {0} sampai {1}", "Add a card to {0}": "Tambahkan kartu ke {0}", "Add card": "Tambah kartu", "Give your new group a name.": "Beri nama untuk grup barumu.", "Group name": "Nama grup", "Create": "Buat", "Saved to \"{0}\"": "Disimpan ke \"{0}\"", "Please type a name.": "Silakan ketik nama.", "That name is reserved.": "Nama itu tidak bisa dipakai.", "A group with this name already exists.": "Grup dengan nama ini sudah ada.", "Create new group": "Buat grup baru", "Done": "Selesai", "Cards you made stay in their own group": "Kartu buatanmu tetap berada di grupnya sendiri", "Edit group": "Ubah grup", "This group has 1 card.": "Grup ini berisi 1 kartu.", "This group has {0} cards.": "Grup ini berisi {0} kartu.", "Delete group?": "Hapus grup?", "The group \"{0}\" will be deleted": "Grup \"{0}\" akan dihapus", ", together with the 1 card you made in it": ", beserta 1 kartu yang kamu buat di dalamnya", ", together with the {0} cards you made in it": ", beserta {0} kartu yang kamu buat di dalamnya", ". Saved TOCFL cards stay in TOCFL. This cannot be undone": ". Kartu TOCFL yang disimpan tetap ada di TOCFL. Tindakan ini tidak bisa dibatalkan", "Edit card": "Ubah kartu", "New card": "Kartu baru", "Card in \"{0}\".": "Kartu di \"{0}\".", "Add a card to \"{0}\".": "Tambahkan kartu ke \"{0}\".", "yìn ní rén  or  yin4 ni2 ren2": "yìn ní rén  atau  yin4 ni2 ren2", "Example sentences (optional)": "Contoh kalimat (opsional)", "Add sentence": "Tambah kalimat", "Sentence {0}: please type the sentence.": "Kalimat {0}: silakan ketik kalimatnya.", "Sentence {0} must contain the word \"{1}\".": "Kalimat {0} harus memuat kata \"{1}\".", "Sentence {0}: please type the pinyin.": "Kalimat {0}: silakan ketik pinyinnya.", "Sentence {0}: the pinyin must contain \"{1}\".": "Kalimat {0}: pinyinnya harus memuat \"{1}\".", "Sentence {0}: please type the English translation.": "Kalimat {0}: silakan ketik terjemahan bahasa Inggrisnya.", "1 sentence left out": "1 kalimat tidak dipakai", "{0} sentences left out": "{0} kalimat tidak dipakai", "Sentence {0}": "Kalimat {0}", "Sentence": "Kalimat", "Add": "Tambah", "\"{0}\" is already in your group \"{1}\".": "\"{0}\" sudah ada di grupmu \"{1}\".", "\"{0}\" is already a TOCFL card ({1}). TOCFL cards can't be added or edited.": "\"{0}\" sudah menjadi kartu TOCFL ({1}). Kartu TOCFL tidak bisa ditambahkan atau diubah.", "Pinyin suggested per character, please check the tones.": "Pinyin disarankan per karakter, mohon periksa nadanya.", "Please type the hanzi.": "Silakan ketik hanzinya.", "Hanzi must contain Chinese characters.": "Hanzi harus berisi karakter Mandarin.", "\"{0}\" is already a TOCFL card ({1}) and can't be added or edited.": "\"{0}\" sudah menjadi kartu TOCFL ({1}) dan tidak bisa ditambahkan atau diubah.", "Please type the pinyin.": "Silakan ketik pinyinnya.", "The card \"{0}\" will be deleted. This cannot be undone.": "Kartu \"{0}\" akan dihapus. Tindakan ini tidak bisa dibatalkan.", "Export backup": "Ekspor cadangan", "Your groups, saved cards, bookmark, quiz report, Learn progress and settings will be saved in this file.": "Grup, kartu tersimpan, penanda, rapor kuis, progres Belajar, dan pengaturanmu akan disimpan di file ini.", "File name": "Nama file", "Export": "Ekspor", "Import": "Impor", "Backup exported": "Cadangan berhasil diekspor", "Backup exported: {0}": "Cadangan diekspor: {0}", "Export failed on this device": "Ekspor gagal di perangkat ini", "This is not an Ollie backup": "Ini bukan file cadangan Ollie", "Import backup?": "Impor cadangan?", "Your groups, saved cards, bookmark, quiz report, Learn progress and settings will be replaced with the ones in this file ({0}, {1})": "Grup, kartu tersimpan, penanda, rapor kuis, progres Belajar, dan pengaturanmu akan diganti dengan isi file ini ({0}, {1})", "Imported {0}, {1}": "Berhasil mengimpor {0}, {1}", " ({0} skipped)": " ({0} dilewati)", "Could not read this file": "File ini tidak bisa dibaca", "1 group": "1 grup", "{0} groups": "{0} grup", "1 card": "1 kartu", "{0} cards": "{0} kartu", "Change how the app looks and sounds.": "Atur tampilan, suara, dan bahasa aplikasi.", "Backup": "Cadangan", "Language": "Bahasa", "Meaning (English)": "Arti (Inggris)", "Meaning (Indonesian)": "Arti (Indonesia)", "Translation (English)": "Terjemahan (Inggris)", "Translation (Indonesian)": "Terjemahan (Indonesia)", "Please type the English meaning.": "Silakan ketik arti dalam bahasa Inggris.", "Reading the sheet…": "Membaca sheet…", "Choose the sheets to add.": "Pilih sheet yang mau ditambahkan.", "This sheet will be added.": "Sheet ini akan ditambahkan.", "No cards found": "Tidak ada kartu", "Choose at least one sheet.": "Pilih minimal satu sheet.", "This is not a Google Sheets link.": "Ini bukan link Google Sheets.", "Couldn't read this sheet. Make sure it's shared with \"Anyone with the link\" and you're online.": "Sheet ini tidak bisa dibaca. Pastikan aksesnya \"Siapa saja yang memiliki link\" dan kamu sedang online.", "Sheet": "Sheet", "Sync": "Sinkron", "Syncing…": "Menyinkronkan…", "Synced: {0}": "Tersinkron: {0}", "Last synced {0}": "Terakhir disinkron {0}", "1 row skipped": "1 baris dilewati", "{0} rows skipped": "{0} baris dilewati", "This sheet was not found in the spreadsheet.": "Sheet ini tidak ditemukan di spreadsheet.", "Added {0}": "Ditambahkan {0}", "This viewer doesn't let the app go online. Open the file in a browser (Safari, Chrome) to use sheet links.": "Penampil ini tidak mengizinkan aplikasi terhubung ke internet. Buka file ini di browser (Safari, Chrome) untuk memakai link sheet.", "Cards of this group come from its Google Sheet": "Kartu grup ini berasal dari Google Sheet-nya", "The group \"{0}\" and its cards will be deleted. Your Google Sheet stays as it is.": "Grup \"{0}\" beserta kartunya akan dihapus. Google Sheet-mu tetap seperti semula.", "Sheet format": "Format sheet", "Hanzi": "Hanzi", "Pinyin": "Pinyin", "Pinyin (sentence)": "Pinyin (kalimat)", "Think too long and Saber will take you airborne.": "Kebanyakan mikir keburu diangkat Saber.", "Report": "Rapor", "Your quiz results, day by day.": "Hasil kuismu dari hari ke hari.", "Cards quizzed": "Kartu dikuis", "Correct": "Benar", "Day streak": "Hari beruntun", "Correct answers per day": "Jawaban benar per hari", "Tap the chart to see the numbers of a day.": "Ketuk grafik untuk melihat angka di hari itu.", "Often wrong": "Sering salah", "Often wrong ({0})": "Sering salah ({0})", "All selected cards": "Semua kartu terpilih", "Wrong {0}× of {1}": "Salah {0}× dari {1}", "No wrong answers yet.": "Belum ada jawaban salah.", "Right {0} of {1} times in a row": "Benar {0} dari {1} kali berturut-turut", "A card leaves this list after {0} right answers in a row.": "Kartu hilang dari daftar ini setelah {0} kali benar berturut-turut.", "End": "Akhiri", "Quiz settings": "Pengaturan kuis", "Restart quiz?": "Mulai ulang kuis?", "The quiz starts again and your quiz score is reset.": "Kuis dimulai lagi dari awal dan skormu diatur ulang.", "Restart": "Mulai ulang", "Clear history": "Hapus riwayat", "Clear quiz history?": "Hapus riwayat kuis?", "All quiz results in the report will be deleted. This cannot be undone.": "Semua hasil kuis di rapor akan dihapus. Tindakan ini tidak bisa dibatalkan.", "No quiz results yet. Answer a few cards in quiz mode, then come back here.": "Belum ada hasil kuis. Jawab beberapa kartu di mode kuis, lalu kembali ke sini.", "Meaning of each character": "Arti tiap karakter", "No meaning yet": "Belum ada arti", "Sound": "Suara", "On": "Nyala", "Close": "Tutup", "1 more example": "1 contoh lainnya", "{0} more examples": "{0} contoh lainnya", "Previous card": "Kartu sebelumnya", "Next card": "Kartu berikutnya", "Pick one or more.": "Pilih satu atau lebih.", "Select question": "Pilih soal", "Select voice": "Pilih suara", "Mixed ({0})": "Campuran ({0})", "Tone of the word": "Nada kata", "Listen and pick the tones.": "Dengarkan lalu pilih nadanya.", "Tone:": "Nada:", "1st": "1", "2nd": "2", "3rd": "3", "4th": "4", "Neutral": "Netral", "Sort": "Urutkan", "Order": "Urutan", "Group": "Grup", "Choose how the cards are ordered.": "Pilih cara mengurutkan kartu."};
+const ID_TEXT = {"Write the word": "Menulis kata", "Loading…": "Memuat…", "Card": "Kartu", "Needs an internet connection": "Perlu koneksi internet", "Repeat": "Ulangi", "Later": "Nanti saja", "Key words": "Kata kunci", "Why": "Kenapa", "Hanzi font": "Font hanzi", "Listening questions are skipped while the voice is off": "Soal mendengarkan dilewati selama suara mati", "Slow": "Pelan", "Normal": "Normal", "Fast": "Cepat", "OK, got it": "Oke, aku tahu", "Gemini is busy, trying another model…": "Gemini sedang sibuk, mencoba model lain…", "Gemini is busy right now. Try again in a moment.": "Gemini sedang sibuk. Coba lagi sebentar lagi.","Share": "Bagikan", "Original (tap for the translation)": "Asli (ketuk untuk terjemahan)", "Translation (tap for the original)": "Terjemahan (ketuk untuk yang asli)", "Gemini\u2019s voice is not available right now.": "Suara Gemini sedang tidak tersedia.", "Copied.": "Disalin.","Photo translation": "Terjemahan foto", "Translation": "Terjemahan", "Original": "Asli", "New photo": "Foto lagi", "Words": "Kosakata", "Learn": "Belajar", "Cards": "Kartu", "Level test": "Ujian level", "Days in a row": "Hari berturut-turut", "Daily goal": "Target harian", "New medal!": "Medali baru!", "You passed the {0} test.": "Kamu lulus ujian {0}.", "Stars": "Bintang", "My unit": "Ke unit", "Unit {0}": "Unit {0}", "{0} test": "Ujian {0}", "Lesson {0}": "Pelajaran {0}", "{0} lessons": "{0} pelajaran", "Finish the lesson before it first": "Selesaikan dulu pelajaran sebelumnya", "{0} words": "{0} kata", "Gemini’s voice quota is used up: the phone’s voice is used instead.": "Kuota suara Gemini habis, sekarang pakai suara HP.", "Tap the photo to enlarge it": "Ketuk foto untuk memperbesar", "Open card": "Buka kartu", "Gemini API key": "Kunci API Gemini", "Free from Google AI Studio. The photo is sent to Google to be read; the key stays in this browser.": "Gratis dari Google AI Studio. Foto dikirim ke Google untuk dibaca; kuncinya hanya tersimpan di browser ini.", "Remove": "Hapus", "Save": "Simpan", "That doesn\u2019t look like an API key.": "Itu sepertinya bukan kunci API.", "Reading the photo…": "Membaca foto…", "No internet connection.": "Tidak ada internet.", "The free quota is used up for now. Try again later.": "Kuota gratis sedang habis. Coba lagi nanti.", "The API key doesn\u2019t work.": "Kunci API tidak bisa dipakai.", "The photo couldn\u2019t be read. Try again.": "Foto tidak bisa dibaca. Coba lagi.","Analyze a sentence": "Analisis kalimat", "Take a photo, hold the text and tap Copy (Live Text), then paste it here.": "Foto teksnya, tahan teksnya lalu ketuk Salin (Teks Langsung), lalu tempel di sini.", "Paste Chinese text here…": "Tempel teks Mandarin di sini…", "Paste": "Tempel", "Clear": "Hapus", "No Chinese text found.": "Tidak ada teks Mandarin.", "A greyed-out word is not one of the cards: its meaning is put together from its parts, a guess.": "Kata yang redup tidak ada di kartu: artinya gabungan arti per bagian, hanya perkiraan.", "Only the first 1500 characters are shown.": "Hanya 1500 karakter pertama yang ditampilkan.", "Hold the box and tap Paste.": "Tahan kotaknya lalu ketuk Tempel.", "Analyze this sentence": "Analisis kalimat ini","The cards are shuffled, choose how to sort them again.": "Kartu sedang acak, pilih cara mengurutkannya lagi.", "Sort (cards are shuffled)": "Urutkan (kartu sedang diacak)", "Read aloud": "Bacakan", "Read aloud automatically": "Bacakan otomatis", "Give up": "Menyerah", "Try again": "Coba lagi", "Read again": "Baca ulang", "Skipped while the voice is off": "Dilewati selama suara mati", "Arrange the words": "Merangkai kata", "Tap the words in the right order.": "Ketuk kata-katanya sesuai urutan yang benar.", "Listen and type the pinyin.": "Dengarkan lalu ketik pinyinnya.", "Group order": "Urutan grup", "Tap your groups in the order you want them.": "Ketuk grupmu sesuai urutan yang kamu mau.", "Each tab becomes a group named after it. The columns, from left to right:": "Setiap tab jadi satu grup dengan nama tab itu. Urutan kolom dari kiri ke kanan:", "* Required. Pinyin: yìn ní rén or yin4 ni2 ren2.": "* Wajib. Pinyin: yìn ní rén atau yin4 ni2 ren2.", "More sentences: repeat the row, change only the sentence.": "Lebih dari satu kalimat: ulangi barisnya, ganti kalimatnya saja.", "A sentence needs the word, its pinyin and an English translation.": "Kalimat harus memuat kata dan pinyinnya, serta terjemahan Inggris.", "Make an empty group, a synced group, or star many cards at once.": "Buat grup kosong, grup sinkron, atau beri bintang ke banyak kartu sekaligus.", "Synced": "Sinkron", "Starred": "Berbintang", "Group 1": "Grup 1", "Your synced groups": "Grup sinkronmu", "Upload an Excel file or paste a Google Sheets link.": "Upload file Excel atau tempel link Google Sheets.", "File format": "Format file", "For Excel and Google Sheets. Every tab is read. The columns, from left to right:": "Untuk Excel dan Google Sheets. Semua tab dibaca. Urutan kolom dari kiri ke kanan:", "* An empty group cell uses the group above. Each group in the file becomes a new group.": "* Sel grup yang kosong ikut grup di atasnya. Setiap grup di file jadi grup baru.", "Fullscreen": "Layar penuh", "Excel file": "File Excel", "Upload Excel": "Upload Excel", "Create new": "Buat baru", "Choose the groups to add.": "Pilih grup yang mau ditambahkan.", "This group will be added.": "Grup ini akan ditambahkan.", "Not found: {0}": "Tidak ditemukan: {0}", "Choose at least one group.": "Pilih minimal satu grup.", "No hanzi were found in this sheet.": "Tidak ada hanzi di sheet ini.", "Google Sheets link": "Link Google Sheets", "Show groups": "Tampilkan grup", "Hide groups": "Sembunyikan grup", "Pinyin tones": "Nada pinyin", "As spoken": "Sesuai ucapan", "Dictionary": "Kamus", "All quizzes": "Semua kuis", "Previous quiz": "Kuis sebelumnya", "Next quiz": "Kuis berikutnya", "No results for this quiz yet.": "Belum ada hasil untuk kuis ini.", "Settings": "Pengaturan", "Shuffle": "Acak", "Reveal / hide all": "Buka / tutup semua", "Start quiz": "Mulai kuis", "Start": "Mulai", "漢字 / pīnyīn / meaning…": "漢字 / pīnyīn / arti…", "Search by hanzi, pinyin or meaning": "Cari berdasarkan hanzi, pinyin, atau arti", "Found a bug?": "Nemu bug?", "Cancel": "Batal", "Check": "Periksa", "OK": "OK", "{0} — hold to rename or delete": "{0} — tahan untuk ganti nama atau hapus", "All": "Semua", "New group": "Grup baru", "Pinyin of the word": "Pinyin kata", "Fill in the blank": "Isi bagian kosong", "Meaning of the word": "Arti kata", "Which meaning matches this word?": "Arti mana yang sesuai dengan kata ini?", "Multiple choice": "Pilihan ganda", "Type it": "Ketik", "Quiz": "Kuis", "Choose how you want to be quizzed.": "Atur cara kuis yang kamu inginkan.", "Question": "Soal", "Card display": "Tampilan kartu", "Show the word": "Tampilkan kata", "Hide the word": "Sembunyikan kata", "Answer": "Jawaban", "Choices": "Jumlah pilihan", "Tones in typed pinyin": "Nada pada pinyin yang diketik", "Must match": "Harus tepat", "Ignore": "Abaikan", "Time per card": "Waktu per kartu", "Off": "Mati", "{0}s": "{0} dtk", "Exit quiz mode?": "Keluar dari mode kuis?", "Exiting quiz mode will reset your quiz score.": "Keluar dari mode kuis akan mengatur ulang skormu.", "Exit": "Keluar", "Type the missing word.": "Ketik kata yang hilang.", "Which word fills the blank?": "Kata mana yang mengisi bagian kosong?", "Type the pinyin of this word.": "Ketik pinyin kata ini.", "Which pinyin matches this word?": "Pinyin mana yang sesuai dengan kata ini?", "Delete": "Hapus", "Edit": "Ubah", "Bookmark": "Penanda", "Add to group": "Tambahkan ke grup", "Play pronunciation": "Putar pelafalan", "Stop": "Berhenti", "Delete card?": "Hapus kartu?", "The card \"{0}\" will be deleted from \"{1}\". This cannot be undone.": "Kartu \"{0}\" akan dihapus dari \"{1}\". Tindakan ini tidak bisa dibatalkan.", "Continue from {0}": "Lanjutkan dari {0}", "Remove bookmark?": "Hapus penanda?", "The card \"{0}\" will no longer be marked as your bookmark.": "Kartu \"{0}\" tidak akan ditandai lagi sebagai penandamu.", "Change bookmark?": "Ganti penanda?", "Your current bookmark on \"{0}\" will be replaced with this card.": "Penandamu saat ini di \"{0}\" akan diganti dengan kartu ini.", "Your current bookmark will be replaced with this card.": "Penandamu saat ini akan diganti dengan kartu ini.", "Change": "Ganti", "Set bookmark?": "Pasang penanda?", "This card will be marked as your bookmark so you can jump back to it later.": "Kartu ini akan ditandai sebagai penanda supaya kamu bisa kembali ke sini nanti.", "Set": "Pasang", "Taiwan": "Taiwan", "China": "Tiongkok", "Singapore": "Singapura", "Automatic": "Otomatis", "Voice": "Jenis suara", "Tap a voice to hear it.": "Ketuk suara untuk mendengarnya.", "No Chinese voices were found on this device.": "Tidak ada suara bahasa Mandarin di perangkat ini.", "Tap and hold a card for details": "Ketuk dan tahan kartu untuk lihat detail", "Prev": "Kembali", "Next": "Lanjut", "Jump to page {0}-{1}": "Lompat ke halaman {0}-{1}", "Jump to a page between {0} and {1}": "Lompat ke halaman antara {0} dan {1}", "Page number {0} to {1}": "Nomor halaman {0} sampai {1}", "Add a card to {0}": "Tambahkan kartu ke {0}", "Add card": "Tambah kartu", "Give your new group a name.": "Beri nama untuk grup barumu.", "Group name": "Nama grup", "Create": "Buat", "Saved to \"{0}\"": "Disimpan ke \"{0}\"", "Please type a name.": "Silakan ketik nama.", "That name is reserved.": "Nama itu tidak bisa dipakai.", "A group with this name already exists.": "Grup dengan nama ini sudah ada.", "Create new group": "Buat grup baru", "Done": "Selesai", "Cards you made stay in their own group": "Kartu buatanmu tetap berada di grupnya sendiri", "Edit group": "Ubah grup", "This group has 1 card.": "Grup ini berisi 1 kartu.", "This group has {0} cards.": "Grup ini berisi {0} kartu.", "Delete group?": "Hapus grup?", "The group \"{0}\" will be deleted": "Grup \"{0}\" akan dihapus", ", together with the 1 card you made in it": ", beserta 1 kartu yang kamu buat di dalamnya", ", together with the {0} cards you made in it": ", beserta {0} kartu yang kamu buat di dalamnya", ". Saved TOCFL cards stay in TOCFL. This cannot be undone": ". Kartu TOCFL yang disimpan tetap ada di TOCFL. Tindakan ini tidak bisa dibatalkan", "Edit card": "Ubah kartu", "New card": "Kartu baru", "Card in \"{0}\".": "Kartu di \"{0}\".", "Add a card to \"{0}\".": "Tambahkan kartu ke \"{0}\".", "yìn ní rén  or  yin4 ni2 ren2": "yìn ní rén  atau  yin4 ni2 ren2", "Example sentences (optional)": "Contoh kalimat (opsional)", "Add sentence": "Tambah kalimat", "Sentence {0}: please type the sentence.": "Kalimat {0}: silakan ketik kalimatnya.", "Sentence {0} must contain the word \"{1}\".": "Kalimat {0} harus memuat kata \"{1}\".", "Sentence {0}: please type the pinyin.": "Kalimat {0}: silakan ketik pinyinnya.", "Sentence {0}: the pinyin must contain \"{1}\".": "Kalimat {0}: pinyinnya harus memuat \"{1}\".", "Sentence {0}: please type the English translation.": "Kalimat {0}: silakan ketik terjemahan bahasa Inggrisnya.", "1 sentence left out": "1 kalimat tidak dipakai", "{0} sentences left out": "{0} kalimat tidak dipakai", "Sentence {0}": "Kalimat {0}", "Sentence": "Kalimat", "Add": "Tambah", "\"{0}\" is already in your group \"{1}\".": "\"{0}\" sudah ada di grupmu \"{1}\".", "\"{0}\" is already a TOCFL card ({1}). TOCFL cards can't be added or edited.": "\"{0}\" sudah menjadi kartu TOCFL ({1}). Kartu TOCFL tidak bisa ditambahkan atau diubah.", "Pinyin suggested per character, please check the tones.": "Pinyin disarankan per karakter, mohon periksa nadanya.", "Please type the hanzi.": "Silakan ketik hanzinya.", "Hanzi must contain Chinese characters.": "Hanzi harus berisi karakter Mandarin.", "\"{0}\" is already a TOCFL card ({1}) and can't be added or edited.": "\"{0}\" sudah menjadi kartu TOCFL ({1}) dan tidak bisa ditambahkan atau diubah.", "Please type the pinyin.": "Silakan ketik pinyinnya.", "The card \"{0}\" will be deleted. This cannot be undone.": "Kartu \"{0}\" akan dihapus. Tindakan ini tidak bisa dibatalkan.", "Export backup": "Ekspor cadangan", "Your groups, saved cards, bookmark, quiz report, Learn progress and settings will be saved in this file.": "Grup, kartu tersimpan, penanda, rapor kuis, progres Belajar, dan pengaturanmu akan disimpan di file ini.", "File name": "Nama file", "Export": "Ekspor", "Import": "Impor", "Backup exported": "Cadangan berhasil diekspor", "Backup exported: {0}": "Cadangan diekspor: {0}", "Export failed on this device": "Ekspor gagal di perangkat ini", "This is not an Ollie backup": "Ini bukan file cadangan Ollie", "Import backup?": "Impor cadangan?", "Your groups, saved cards, bookmark, quiz report, Learn progress and settings will be replaced with the ones in this file ({0}, {1})": "Grup, kartu tersimpan, penanda, rapor kuis, progres Belajar, dan pengaturanmu akan diganti dengan isi file ini ({0}, {1})", "Imported {0}, {1}": "Berhasil mengimpor {0}, {1}", " ({0} skipped)": " ({0} dilewati)", "Could not read this file": "File ini tidak bisa dibaca", "1 group": "1 grup", "{0} groups": "{0} grup", "1 card": "1 kartu", "{0} cards": "{0} kartu", "Change how the app looks and sounds.": "Atur tampilan, suara, dan bahasa aplikasi.", "Backup": "Cadangan", "Language": "Bahasa", "Meaning (English)": "Arti (Inggris)", "Meaning (Indonesian)": "Arti (Indonesia)", "Translation (English)": "Terjemahan (Inggris)", "Translation (Indonesian)": "Terjemahan (Indonesia)", "Please type the English meaning.": "Silakan ketik arti dalam bahasa Inggris.", "Reading the sheet…": "Membaca sheet…", "Choose the sheets to add.": "Pilih sheet yang mau ditambahkan.", "This sheet will be added.": "Sheet ini akan ditambahkan.", "No cards found": "Tidak ada kartu", "Choose at least one sheet.": "Pilih minimal satu sheet.", "This is not a Google Sheets link.": "Ini bukan link Google Sheets.", "Couldn't read this sheet. Make sure it's shared with \"Anyone with the link\" and you're online.": "Sheet ini tidak bisa dibaca. Pastikan aksesnya \"Siapa saja yang memiliki link\" dan kamu sedang online.", "Sheet": "Sheet", "Sync": "Sinkron", "Syncing…": "Menyinkronkan…", "Synced: {0}": "Tersinkron: {0}", "Last synced {0}": "Terakhir disinkron {0}", "1 row skipped": "1 baris dilewati", "{0} rows skipped": "{0} baris dilewati", "This sheet was not found in the spreadsheet.": "Sheet ini tidak ditemukan di spreadsheet.", "Added {0}": "Ditambahkan {0}", "This viewer doesn't let the app go online. Open the file in a browser (Safari, Chrome) to use sheet links.": "Penampil ini tidak mengizinkan aplikasi terhubung ke internet. Buka file ini di browser (Safari, Chrome) untuk memakai link sheet.", "Cards of this group come from its Google Sheet": "Kartu grup ini berasal dari Google Sheet-nya", "The group \"{0}\" and its cards will be deleted. Your Google Sheet stays as it is.": "Grup \"{0}\" beserta kartunya akan dihapus. Google Sheet-mu tetap seperti semula.", "Sheet format": "Format sheet", "Hanzi": "Hanzi", "Pinyin": "Pinyin", "Pinyin (sentence)": "Pinyin (kalimat)", "Think too long and Saber will take you airborne.": "Kebanyakan mikir keburu diangkat Saber.", "Report": "Rapor", "Your quiz results, day by day.": "Hasil kuismu dari hari ke hari.", "Cards quizzed": "Kartu dikuis", "Correct": "Benar", "Day streak": "Hari beruntun", "Correct answers per day": "Jawaban benar per hari", "Tap the chart to see the numbers of a day.": "Ketuk grafik untuk melihat angka di hari itu.", "Often wrong": "Sering salah", "Often wrong ({0})": "Sering salah ({0})", "All selected cards": "Semua kartu terpilih", "Wrong {0}× of {1}": "Salah {0}× dari {1}", "No wrong answers yet.": "Belum ada jawaban salah.", "Right {0} of {1} times in a row": "Benar {0} dari {1} kali berturut-turut", "A card leaves this list after {0} right answers in a row.": "Kartu hilang dari daftar ini setelah {0} kali benar berturut-turut.", "End": "Akhiri", "Quiz settings": "Pengaturan kuis", "Restart quiz?": "Mulai ulang kuis?", "The quiz starts again and your quiz score is reset.": "Kuis dimulai lagi dari awal dan skormu diatur ulang.", "Restart": "Mulai ulang", "Clear history": "Hapus riwayat", "Clear quiz history?": "Hapus riwayat kuis?", "All quiz results in the report will be deleted. This cannot be undone.": "Semua hasil kuis di rapor akan dihapus. Tindakan ini tidak bisa dibatalkan.", "No quiz results yet. Answer a few cards in quiz mode, then come back here.": "Belum ada hasil kuis. Jawab beberapa kartu di mode kuis, lalu kembali ke sini.", "Meaning of each character": "Arti tiap karakter", "No meaning yet": "Belum ada arti", "Sound": "Suara", "On": "Nyala", "Close": "Tutup", "1 more example": "1 contoh lainnya", "{0} more examples": "{0} contoh lainnya", "Previous card": "Kartu sebelumnya", "Next card": "Kartu berikutnya", "Pick one or more.": "Pilih satu atau lebih.", "Select question": "Pilih soal", "Select voice": "Pilih suara", "Mixed ({0})": "Campuran ({0})", "Tone of the word": "Nada kata", "Listen and pick the tones.": "Dengarkan lalu pilih nadanya.", "Tone:": "Nada:", "1st": "1", "2nd": "2", "3rd": "3", "4th": "4", "Neutral": "Netral", "Sort": "Urutkan", "Order": "Urutan", "Group": "Grup", "Choose how the cards are ordered.": "Pilih cara mengurutkan kartu."};
 // tx('Saved to "{0}"', name): the text in the chosen language, with {0}, {1}… filled in
 function tx(s, ...a){
   let r = (LANG === 'id' && ID_TEXT[s] != null) ? ID_TEXT[s] : s;
@@ -3628,9 +3626,9 @@ function sentenceHTML(b, filled){
 }
 // the writing quiz, online: Hanzi Writer (MIT, github.com/chanind/hanzi-writer) and its stroke data, both from jsDelivr.
 // The data in Taiwan's stroke order (animCJK) where there is one, else Make Me a Hanzi's. A 米字格 box per character, one after
-// the other; every stroke is checked in its order: a wrong one is wiped, twice wrong on a stroke shows it, 5 wrong in all and the
+// the other, its outline faint to trace; every stroke is checked in its order: a wrong one is wiped, twice wrong on a stroke shows it, 10 wrong on one character and the
 // question is wrong. Without the internet (or a character with no data) the card gets another question type
-const WRITE_MAX_MISS = 5;
+const WRITE_MAX_MISS = 10;
 const HW_LIB = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js';
 const HW_DATA = [c => 'https://cdn.jsdelivr.net/npm/hanzi-writer-data-acjk@1.0.0/animCJK/ZhHant/' + encodeURIComponent(c) + '.json',
   c => 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(c) + '.json'];
@@ -3677,96 +3675,101 @@ function strokeNote(i, end){
   }catch(e){}
 }
 const hwColors = () => { const cs = getComputedStyle(quizCard); return {text: cs.color, accent: cs.getPropertyValue('--accent').trim() || '#e08b2b'}; };
-// ▶ under a written word: its characters drawn stroke by stroke in their order, a note per stroke
+// ▶ under a written word: the character shown drawn stroke by stroke in its order, a note per stroke
 let wPlayTok = 0;
 function playWrite(btn){
-  const my = ++wPlayTok, chars = [...(btn.dataset.c || '')], thumbs = [...btn.parentNode.querySelectorAll('.qz-wthumb')];
-  const alive = () => my === wPlayTok && btn.isConnected;
-  btn.parentNode.querySelectorAll('.qz-wanim').forEach(x => x.remove());
+  const pad = btn.closest('.qz-wpad'), box = pad && pad.querySelector('.qz-wres'); if(!box) return;
+  const tab = pad.querySelector('.qz-wtab.on'), i = tab ? +tab.dataset.i : 0, c = [...(btn.dataset.c || '')][i];
+  const my = ++wPlayTok, alive = () => my === wPlayTok && btn.isConnected;
+  box.querySelectorAll('.qz-wanim').forEach(x => x.remove());
+  if(!c) return;
   sfxWake();
-  hwLoad(chars).then(async ([HW]) => {
-    const {text} = hwColors();
-    const ws = chars.map((c, i) => {   // each character blank (just its faint shape) until its turn
-      const th = thumbs[i]; if(!th) return null;
-      const el = document.createElement('div'); el.className = 'qz-wanim'; th.appendChild(el);
-      const size = th.clientWidth || 96;
-      return HW.create(el, c, {width: size, height: size, padding: Math.round(size * .05), charDataLoader: hwCharData, showCharacter: false,
-        outlineColor: 'rgba(127,127,127,.25)', strokeColor: text, strokeAnimationSpeed: 1.1, delayBetweenStrokes: 200});
-    });
-    let k = 0;
-    for(let i = 0; i < ws.length; i++){
-      const w = ws[i]; if(!w) continue;
-      const n = (await hwCharData(chars[i])).strokes.length;
-      for(let s = 0; s < n; s++){
-        if(!alive()) return;
-        strokeNote(k++);
-        await new Promise(r => w.animateStroke(s, {onComplete: r}));
-        await new Promise(r => setTimeout(r, 160));
-      }
-      await new Promise(r => setTimeout(r, 220));
+  hwLoad([c]).then(async ([HW]) => {
+    if(!alive()) return;
+    const el = document.createElement('div'); el.className = 'qz-wanim'; box.appendChild(el);   // blank (just its faint shape) over the answer
+    const size = box.clientWidth || 230;
+    const w = HW.create(el, c, {width: size, height: size, padding: Math.round(size * .05), charDataLoader: hwCharData, showCharacter: false,
+      outlineColor: 'rgba(127,127,127,.25)', strokeColor: hwColors().text, strokeAnimationSpeed: 1.1, delayBetweenStrokes: 200});
+    const n = (await hwCharData(c)).strokes.length;
+    for(let s = 0; s < n; s++){
+      if(!alive()) return;
+      strokeNote(s);
+      await new Promise(r => w.animateStroke(s, {onComplete: r}));
+      await new Promise(r => setTimeout(r, 160));
     }
     if(!alive()) return;
     strokeNote(0, true);
-    setTimeout(() => { if(alive()) btn.parentNode.querySelectorAll('.qz-wanim').forEach(x => x.remove()); }, 1400);   // then back to the answer
+    setTimeout(() => { if(alive()) el.remove(); }, 1400);   // then back to the answer
   }).catch(() => {});
 }
-function writePad(host, chars, mark, fail){
-  let at = 0, guide = false, miss = 0, writer = null, over = false;
+// the small character tabs over the box (several characters): pick the one to write, or to see once answered
+const wTabs = (labels, on) => labels.length > 1 ? `<div class="qz-wtabs">${labels.map((l, i) => `<button type="button" class="qz-wtab${i === on ? ' on' : ''}" data-i="${i}">${l}</button>`).join('')}</div>` : '';
+function wShow(pad, i){
+  pad.querySelectorAll('.qz-wtab').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  pad.querySelectorAll('.qz-whw, .qz-wch').forEach(x => { x.hidden = +x.dataset.i !== i; });
+}
+function writePad(host, chars, mark, fail, key){
+  let at = 0, over = false;
+  const writers = [], miss = chars.map(() => 0);   // mistakes: per character
+  const tabs = on => wTabs(chars.map(c => `<span lang="zh-TW">${esc(c)}</span>`), on);
   const wrap = document.createElement('div'); wrap.className = 'qz-wpad';
   const GRID = '<svg class="qz-wgrid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></svg>';
-  wrap.innerHTML = `<div class="qz-wtools">
-      <button type="button" class="qz-wtool" data-a="guide" disabled>${tx('Guide')}</button>
-      <span class="qz-wmiss"></span>
-    </div>
-    <div class="qz-wbox">${GRID}<div class="qz-whw"></div><span class="qz-wload">${tx('Loading…')}</span></div>
-    <div class="qz-wnav"${chars.length > 1 ? '' : ' hidden'}></div>`;
+  // the character tabs, the box, the mistakes as dots (where Play and Card come once answered, the same height)
+  wrap.innerHTML = `${tabs(0)}
+    <div class="qz-wbox">${GRID}${chars.map((c, i) => `<div class="qz-whw" data-i="${i}"${i ? ' hidden' : ''}></div>`).join('')}<span class="qz-wload">${tx('Loading…')}</span></div>
+    <span class="qz-wmiss">${'<i></i>'.repeat(WRITE_MAX_MISS)}</span>`;
   host.appendChild(wrap);
-  const box = wrap.querySelector('.qz-wbox'), hw = box.querySelector('.qz-whw'), gBtn = wrap.querySelector('[data-a="guide"]');
+  const box = wrap.querySelector('.qz-wbox');
   const sync = () => {
-    gBtn.classList.toggle('on', guide);
-    wrap.querySelector('.qz-wnav').textContent = (at + 1) + ' / ' + chars.length;
-    const m = wrap.querySelector('.qz-wmiss'); m.textContent = '✗ ' + miss + ' / ' + WRITE_MAX_MISS; m.classList.toggle('some', miss > 0);
+    const m = wrap.querySelector('.qz-wmiss'); m.setAttribute('aria-label', tx('Mistakes') + ' ' + miss[at] + ' / ' + WRITE_MAX_MISS);
+    m.querySelectorAll('i').forEach((d, k) => d.classList.toggle('x', k < miss[at]));   // a red dot per mistake on this character
   };
-  const finish = ok => { if(over) return; over = true; if(writer) writer.cancelQuiz(); mark(ok); };
-  const start = HW => {
-    if(over || !wrap.isConnected) return;
-    hw.innerHTML = '';
-    const size = hw.clientWidth || 230, {text, accent} = hwColors();
-    writer = HW.create(hw, chars[at], {width: size, height: size, padding: Math.round(size * .05), charDataLoader: hwCharData,
-      showOutline: guide, showCharacter: false, strokeColor: text, drawingColor: text, highlightColor: accent, outlineColor: 'rgba(127,127,127,.22)',
-      drawingWidth: Math.max(12, size / 16), strokeFadeDuration: 300});
-    writer.quiz({showHintAfterMisses: 2, highlightOnComplete: true,
-      onCorrectStroke: d => strokeNote(d.strokeNum),
-      onMistake: () => { miss++; sync(); if(miss >= WRITE_MAX_MISS) finish(false); },
-      onComplete: () => {
-        if(over) return;
-        if(at < chars.length - 1) setTimeout(() => { if(over || quizAnswered) return; at++; start(HW); sync(); }, 600);   // the next character
-        else finish(true);
-      }});
-  };
+  const show = i => { at = i; wShow(wrap, i); sync(); };
+  const finish = ok => { if(over) return; over = true; writers.forEach(w => w.cancelQuiz()); mark(ok); };
   hwLoad(chars).then(([HW]) => {
     if(over || !wrap.isConnected) return;
-    box.querySelector('.qz-wload').remove(); gBtn.disabled = false;
-    start(HW);
+    box.querySelector('.qz-wload').remove();
+    const size = box.clientWidth || 230, {text, accent} = hwColors();
+    chars.forEach((c, i) => {   // a box per character: written one after the other (the tabs only show them: the next ones are just outlines)
+      writers[i] = HW.create(box.querySelector(`.qz-whw[data-i="${i}"]`), c, {width: size, height: size, padding: Math.round(size * .05), charDataLoader: hwCharData,
+        showOutline: true, showCharacter: false, strokeColor: text, drawingColor: text, highlightColor: accent, outlineColor: 'rgba(127,127,127,.22)',
+        drawingWidth: Math.max(12, size / 16), strokeFadeDuration: 300});
+    });
+    const write = i => writers[i].quiz({showHintAfterMisses: 2, highlightOnComplete: true,
+      onCorrectStroke: d => strokeNote(d.strokeNum),
+      onMistake: () => { miss[i]++; sync(); if(miss[i] >= WRITE_MAX_MISS) finish(false); },
+      onComplete: () => {
+        if(over) return;
+        if(i === chars.length - 1){ finish(true); return; }
+        write(i + 1);   // the next character, shown in a moment
+        setTimeout(() => { if(!over && !quizAnswered) show(i + 1); }, 600);
+      }});
+    write(0);
   }).catch(() => { if(!over && wrap.isConnected && !quizAnswered){ over = true; fail(); } });   // offline, or no data for a character
   wrap.addEventListener('click', e => {
     e.stopPropagation();
-    const b = e.target.closest('button'); if(!b || over || quizAnswered) return;
-    if(b.dataset.a === 'guide'){ guide = !guide; if(writer){ if(guide) writer.showOutline(); else writer.hideOutline(); } sync(); }
+    const b = e.target.closest('.qz-wtab'); if(!b || over || quizAnswered) return;
+    show(+b.dataset.i);
   });
   sync();
-  // answered: each character whole in its box (framed green / red later), and ▶ to see it written
+  // answered: the character in the same box (framed green / red), the tabs (now its characters) to see each, ▶ to see it written
   function reveal(){
-    over = true; if(writer) writer.cancelQuiz();
-    const ds = chars.map(c => hwGot.get(c));   // (given up before it loaded: the character as text)
-    wrap.innerHTML = `<div class="qz-wthumbs">${chars.map((c, i) => `<span class="qz-wthumb">${GRID}${ds[i] ? hwSVG(ds[i]) : `<span class="qz-wtxt" lang="zh-TW">${esc(c)}</span>`}</span>`).join('')}</div>`
-      + (ds.every(Boolean) ? `<button type="button" class="cf-btn qz-wplay" data-c="${esc(chars.join(''))}">▶ ${tx('Play')}</button>` : '');
+    if(!over){ over = true; writers.forEach(w => w.cancelQuiz()); }
+    wrap.innerHTML = tabs(at)
+      + `<div class="qz-wbox qz-wres">${GRID}${chars.map((c, i) => `<div class="qz-wch" data-i="${i}"${i === at ? '' : ' hidden'}>${hwGot.get(c) ? hwSVG(hwGot.get(c)) : `<span class="qz-wtxt" lang="zh-TW">${esc(c)}</span>`}</div>`).join('')}</div>`
+      + `<div class="qz-wbtns">${chars.every(c => hwGot.get(c)) ? `<button type="button" class="qz-wplay" data-c="${esc(chars.join(''))}">${tx('Play')}</button>` : ''}`
+      + `<button type="button" class="qz-wcard" data-k="${esc(key)}">${tx('Card')}</button></div>`;   // Card: the word's own card (pinyin, meaning, examples…)
   }
   return {reveal};
 }
-qzOptions.addEventListener('click', e => {   // ▶ under a written word (also when its question is shown again)
-  const b = e.target.closest('.qz-wplay'); if(!b) return;
-  e.stopPropagation(); playWrite(b);
+qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its tabs and ▶
+  const pad = e.target.closest('.qz-wpad'); if(!pad || !pad.querySelector('.qz-wres')) return;
+  const t = e.target.closest('.qz-wtab'), p = e.target.closest('.qz-wplay'), c = e.target.closest('.qz-wcard');
+  if(!t && !p && !c) return;
+  e.stopPropagation();
+  if(t){ wPlayTok++; pad.querySelectorAll('.qz-wanim').forEach(x => x.remove()); wShow(pad, +t.dataset.i); }
+  else if(p) playWrite(p);
+  else{ const r = D.find(x => keyOf(x) === c.dataset.k); if(r){ showPeek(r); peekHeld = false; peekEl.classList.add('stay'); suppressUntil = Date.now() + 150; } }
 }, true);
 function openQuiz(r, card){
   const w = r[0], correct = pyOf(r), key = keyOf(r);   // the answer in the form Settings › Pinyin picks (as said / dictionary), and only that one
@@ -3802,9 +3805,8 @@ function openQuiz(r, card){
     qzSub.textContent = tx('Tap the words in the right order.');
   }else if(write){
     qzHanzi.style.display = 'none';
-    qzSent.hidden = false; qzSent.classList.remove('last');
-    qzSent.innerHTML = `<div class="qz-wpy">${colorPinyin(correct)}</div><div class="qz-sent-en qz-wmn">${esc(meaningOf(r))}</div>`;
-    qzSub.textContent = tx('Write this word.');
+    qzSent.hidden = true; qzSent.innerHTML = '';   // just the box (Card, once answered: the word's pinyin, meaning…)
+    qzSub.textContent = '';
   }else{
     qzHanzi.style.display = ''; qzHanzi.textContent = w;
     if(tone) qzHanzi.innerHTML = [...fullWord(w)].map((c, i) => `<span class="qz-mask" style="--i:${i}">${esc(c)}</span>`).join('');   // the tone quiz: the word stays hidden until answered, a dot per syllable heard (電視(機): 3, no brackets), a wave while it is spoken
@@ -3812,7 +3814,7 @@ function openQuiz(r, card){
     qzSub.textContent = tx(meaning ? 'Which meaning matches this word?' : tone ? (typing ? 'Listen and type the pinyin.' : 'Listen and pick the tones.') : typing ? 'Type the pinyin of this word.' : 'Which pinyin matches this word?');
     qzInput.placeholder = 'pīnyīn / pin1 yin1';      // just says what to type (an example word here looked like an answer)
   }
-  qzSub.style.display = '';
+  qzSub.style.display = write ? 'none' : '';
   showQzFoot(r, sent && sent.ex, false);
   qzPlay.hidden = !tone; setIdle(qzPlay);
   qzPlay.onclick = e => { e.stopPropagation(); toggleSpeak(qzPlay, fullWord(w)); };
@@ -3824,7 +3826,7 @@ function openQuiz(r, card){
     if(write) wpad = writePad(qzOptions, wChars, ok => settle(ok), () => {   // no internet (or no stroke data): this card gets another type
       if(qzCurKey !== key || !quizOverlay.classList.contains('on')) return;
       quizKindMap.set(key, kindOf(r, 'write')); quizPractice = practice; openQuiz(r, card);
-    });
+    }, key);
     if(tone){                             // one row of tone buttons per syllable; answered once every syllable has a pick
       const rows = toneRows(r), picks = tonePicks = rows.map(() => null);
       const grid = document.createElement('div'); grid.className = 'qz-tgrid'; qzOptions.appendChild(grid);
@@ -3938,7 +3940,6 @@ function openQuiz(r, card){
       if(typing){ const v = qzInput.value.trim(); rd = rds.find(x => pinyinMatches(v, x, quizTones(), w)) || rds[0]; }   // the reading you typed
       else if(tone) rd = rds.find(x => { const t = x.split(' ').map(toneOf); return t.length === tonePicks.length && t.every((v, k) => v === tonePicks[k]); }) || rds[0];
       const h = colorWord(w, rd); if(h) qzHanzi.innerHTML = h; else qzHanzi.textContent = w;
-      if(write) qzHanzi.style.display = '';
     }
     if(typing){
       qzInput.disabled = true; qzCheck.disabled = true; qzInput.blur(); setTypedDone(r);
@@ -3951,7 +3952,7 @@ function openQuiz(r, card){
     }else{
       if(write){   // what you wrote, each character over its right shape, framed green / red by your own check
         wpad.reveal();
-        qzOptions.querySelector('.qz-wthumbs').classList.add(ok ? 'ok' : 'bad');
+        qzOptions.querySelector('.qz-wres').classList.add(ok ? 'ok' : 'bad');
       }
       else if(ord){   // your words stay on the line, each green (in its right place) or red; the example sentence under the line
         const words = orderTiles(ord.ex), line = qzSent.querySelector('.qz-oline');
@@ -4138,7 +4139,8 @@ function reviewNow(v, r){
     qzSent.querySelectorAll('.qz-sent-py').forEach(x => x.textContent = exPy(v.ex));
   }
   if(v.sub != null && !v.ex) qzSub.textContent = v.kind === 'meaning' ? pyOf(r) : meaningOf(r);
-  qzOptions.querySelectorAll('.qz-wplay').forEach(b => { b.textContent = '▶ ' + tx('Play'); });
+  qzOptions.querySelectorAll('.qz-wplay').forEach(b => { b.textContent = tx('Play'); });
+  qzOptions.querySelectorAll('.qz-wcard').forEach(b => { b.textContent = tx('Card'); });
   if(v.ans && v.kind !== 'blank') qzAnswer.innerHTML = colorPinyin(pyOf(r));
 }
 function quizNav(dir){
