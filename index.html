@@ -326,8 +326,8 @@
   .qz-wload{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.85rem; color:var(--sub); }  .qz-wgrid{ position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--border); stroke-width:.6; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; }
   .qz-wanim{ background:var(--card-bg); }   /* ▶: over the answer while it plays */
   .qz-whw[hidden], .qz-wch[hidden]{ display:none; }
-  .qz-wres.ok{ border-color:#1e9e5a; box-shadow:0 0 0 1px #1e9e5a; }
-  .qz-wres.bad{ border-color:#d64545; box-shadow:0 0 0 1px #d64545; }
+  .qz-wbox.ok{ border-color:#1e9e5a; box-shadow:0 0 0 1px #1e9e5a; }   /* a character written (and the answer, right) */
+  .qz-wbox.bad{ border-color:#d64545; box-shadow:0 0 0 1px #d64545; }
   .qz-wtabs{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
   .qz-wtab{ width:44px; height:44px; padding:0; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text);
     display:inline-flex; align-items:center; justify-content:center; font:inherit; font-size:1.4rem; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -2371,7 +2371,8 @@ const LS_QREVIEW = 'tocfl-qreview-v1';
 const saveReviews = () => { try{ if(quizReview.size) localStorage.setItem(LS_QREVIEW, JSON.stringify([...quizReview])); else localStorage.removeItem(LS_QREVIEW); }catch(e){} };
 function loadReviews(){
   quizReview.clear();
-  try{ (JSON.parse(localStorage.getItem(LS_QREVIEW) || '[]') || []).forEach(a => { if(Array.isArray(a) && typeof a[0] === 'string' && a[1] && typeof a[1] === 'object') quizReview.set(a[0], a[1]); }); }catch(e){}
+  try{ (JSON.parse(localStorage.getItem(LS_QREVIEW) || '[]') || []).forEach(a => { if(Array.isArray(a) && typeof a[0] === 'string' && a[1] && typeof a[1] === 'object'
+    && !(a[1].kind === 'write' && !String(a[1].opts || '').includes('qz-wres'))) quizReview.set(a[0], a[1]); }); }catch(e){}   // (a writing question kept in an older layout: dropped)
 }
 const quizBtn = document.getElementById('quizBtn');
 function syncQuizBtn(){
@@ -3710,7 +3711,7 @@ function wShow(pad, i){
 }
 function writePad(host, chars, mark, fail, key){
   let at = 0, over = false;
-  const writers = [], miss = chars.map(() => 0);   // mistakes: per character
+  const writers = [], miss = chars.map(() => 0), done = new Set();   // mistakes: per character
   const tabs = on => wTabs(chars.map(c => `<span lang="zh-TW">${esc(c)}</span>`), on);
   const wrap = document.createElement('div'); wrap.className = 'qz-wpad';
   const GRID = '<svg class="qz-wgrid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></svg>';
@@ -3723,6 +3724,7 @@ function writePad(host, chars, mark, fail, key){
   const sync = () => {
     const m = wrap.querySelector('.qz-wmiss'); m.setAttribute('aria-label', tx('Mistakes') + ' ' + miss[at] + ' / ' + WRITE_MAX_MISS);
     m.querySelectorAll('i').forEach((d, k) => d.classList.toggle('x', k < miss[at]));   // a red dot per mistake on this character
+    box.classList.toggle('ok', done.has(at));   // written: framed green
   };
   const show = i => { at = i; wShow(wrap, i); sync(); };
   const finish = ok => { if(over) return; over = true; writers.forEach(w => w.cancelQuiz()); mark(ok); };
@@ -3740,6 +3742,7 @@ function writePad(host, chars, mark, fail, key){
       onMistake: () => { miss[i]++; sync(); if(miss[i] >= WRITE_MAX_MISS) finish(false); },
       onComplete: () => {
         if(over) return;
+        done.add(i); sync();
         if(i === chars.length - 1){ finish(true); return; }
         write(i + 1);   // the next character, shown in a moment
         setTimeout(() => { if(!over && !quizAnswered) show(i + 1); }, 600);
