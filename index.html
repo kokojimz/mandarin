@@ -317,7 +317,7 @@
   /* the writing quiz: a plain box per character, its strokes as a dashed outline to trace */
   .qz-wpad{ display:flex; flex-direction:column; align-items:center; gap:10px; }
   .qz-wbox{ position:relative; display:block; aspect-ratio:1; border:1.5px solid var(--border); border-radius:10px; overflow:hidden; }
-  .qz-wbox{ width:min(230px, 100%); touch-action:none; }
+  .qz-wbox{ width:min(260px, 100%); touch-action:none; }
   .qz-whw, .qz-wch, .qz-wsvg{ position:absolute; inset:0; width:100%; height:100%; }
   .qz-whw{ touch-action:none; cursor:crosshair; }
   .qz-whw > svg{ position:absolute; inset:0; display:block; }
@@ -342,7 +342,7 @@
   .qz-wb:active{ background:var(--border); }
   .qz-wbplay{ right:4px; } .qz-wbcard{ left:4px; }
   /* the stroke bar under an answered box: as far as the character is drawn; hold and drag it */
-  .qz-wscrub{ position:relative; width:min(230px, 100%); height:38px;   /* as wide as the box */ cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
+  .qz-wscrub{ position:relative; width:min(260px, 100%); height:38px;   /* as wide as the box */ cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
   .qz-wscrub::before, .qz-wscrub::after{ content:''; position:absolute; left:0; top:50%; height:4px; margin-top:-2px; border-radius:2px; }
   .qz-wscrub::before{ right:0; background:var(--border); }
   .qz-wscrub::after{ width:var(--p, 100%); background:var(--accent); }
@@ -3664,14 +3664,15 @@ function hwCharData(c){
 // the Taiwan data's stroke centre lines are fitted to how a hand draws before Hanzi Writer checks against them:
 // - they have few points (a long 丨 just 3), and a drawn point counts as near only to one of them: tracing it exactly was too far
 //   off (中, 叫, 米 …), so a point every 30 (of 1024) along them;
-// - many start with a short step at an angle (the brush's entry: the first 丿 of 近 goes right, then down left): it starts in
-//   that step's middle, where a hand starts
+// - many start with a short step at an angle (the brush's entry: the first 丿 of 近 goes right, then down left; the little 丿
+//   on 白 in 藥): it starts in that step's middle, so a hand that draws the step and one that leaves it out both match.
+//   A step under 80 (of 1024) only: a longer one is part of the stroke (the 一 of 日's 𠃍)
 function hwFix(d){
   const len = m => m.slice(1).reduce((s, p, k) => s + Math.hypot(p[0] - m[k][0], p[1] - m[k][1]), 0);
   d.medians = d.medians.map(m => {
     if(m.length > 2){
       const ax = m[1][0] - m[0][0], ay = m[1][1] - m[0][1], bx = m[2][0] - m[1][0], by = m[2][1] - m[1][1], la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
-      if(la && lb && (ax * bx + ay * by) / (la * lb) < .85 && la / len(m) < .3) m = [[(m[0][0] + m[1][0]) / 2, (m[0][1] + m[1][1]) / 2], ...m.slice(1)];
+      if(la && lb && (ax * bx + ay * by) / (la * lb) < .85 && la < 80 && la / len(m) < .5) m = [[(m[0][0] + m[1][0]) / 2, (m[0][1] + m[1][1]) / 2], ...m.slice(1)];
     }
     const out = [];
     for(let i = 1; i < m.length; i++){
@@ -3807,7 +3808,7 @@ function writePad(host, chars, mark, fail, key){
   hwLoad(chars).then(([HW]) => {
     if(over || !wrap.isConnected) return;
     box.querySelector('.qz-wload').remove();
-    const size = box.clientWidth || 230, {text, accent} = hwColors();
+    const size = box.clientWidth || 260, {text, accent} = hwColors();
     chars.forEach((c, i) => {   // a box per character: written one after the other (the tabs only show them: the next ones are just outlines)
       const el = box.querySelector(`.qz-whw[data-i="${i}"]`);
       el.innerHTML = hwDash(hwGot.get(c));
@@ -3815,7 +3816,7 @@ function writePad(host, chars, mark, fail, key){
         showOutline: false, showCharacter: false, strokeColor: text, drawingColor: text, highlightColor: accent, outlineColor: 'rgba(127,127,127,.22)',
         drawingWidth: Math.max(12, size / 16), strokeFadeDuration: 300});
     });
-    const write = i => writers[i].quiz({showHintAfterMisses: 2, highlightOnComplete: false,
+    const write = i => writers[i].quiz({showHintAfterMisses: 2, highlightOnComplete: false, leniency: 1.2,   // (a finger on a phone: a little more room than the default)
       onCorrectStroke: d => strokeNote(d.strokeNum, hwGot.get(chars[i]).strokes.length),   // each character its own run of notes, up to its end
       onMistake: () => { miss[i]++; sync(); strokeNote(-1); if(miss[i] >= WRITE_MAX_MISS) finish(false); },
       onComplete: () => {
