@@ -3728,10 +3728,15 @@ function wFrame(pad, i){   // the shown character as a frame that can show it dr
   wStop();
   const c = [...(pad.querySelector('.qz-wres').dataset.c || '')][i], d = c && hwGot.get(c); if(!d) return null;
   const id = 'wa' + (++wAnimId);
-  const L = d.medians.map(m => m.slice(1).reduce((s, p, k) => s + Math.hypot(p[0] - m[k][0], p[1] - m[k][1]), 0) + 1);
+  const ext = m => {   // each line starts 100 back along its first step (as Hanzi Writer draws its strokes): the head of the stroke's shape is covered too
+    const [a, b] = m, l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+    return [[a[0] + (a[0] - b[0]) / l * 100, a[1] + (a[1] - b[1]) / l * 100], ...m];
+  };
+  const ms = d.medians.map(m => m.length > 1 ? ext(m) : m);
+  const L = ms.map(m => m.slice(1).reduce((s, p, k) => s + Math.hypot(p[0] - m[k][0], p[1] - m[k][1]), 0) + 1);
   const ch = pad.querySelector(`.qz-wch[data-i="${i}"]`);
   ch.innerHTML = hwDash(d) + `<svg class="qz-wsvg qz-wframe" viewBox="0 0 1024 1024" aria-hidden="true"><defs>${d.strokes.map((p, k) => `<clipPath id="${id}-${k}"><path d="${p}"/></clipPath>`).join('')}</defs>`
-    + `<g transform="translate(0 900) scale(1 -1)">${d.medians.map((m, k) => `<path clip-path="url(#${id}-${k})" d="M${m.map(p => p.join(' ')).join('L')}" stroke-dasharray="${L[k]} ${L[k]}"/>`).join('')}</g></svg>`;
+    + `<g transform="translate(0 900) scale(1 -1)">${ms.map((m, k) => `<path clip-path="url(#${id}-${k})" d="M${m.map(p => p.join(' ')).join('L')}" stroke-dasharray="${L[k]} ${L[k]}"/>`).join('')}</g></svg>`;
   wCur = {pad, i, n: d.strokes.length, L, dur: L.map(l => 260 + l * .75), paths: [...ch.querySelectorAll('.qz-wframe > g path')], t: 0, raf: 0};
   wSet(wCur.n);
   return wCur;
