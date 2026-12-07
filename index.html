@@ -331,11 +331,9 @@
   .qz-wtabs{ display:flex; justify-content:center; gap:2px; }   /* the word, plain */
   .qz-wtab{ padding:0 3px; border:0; background:none; color:var(--text); font:inherit; font-size:1.75rem; line-height:1.25; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .qz-wtab.on{ color:var(--accent); }   /* the one in the box */
-  .qz-wnav{ display:flex; align-items:center; justify-content:center; gap:14px; height:26px; font-size:.85rem; color:var(--sub); font-variant-numeric:tabular-nums; }
-  .qz-wnav button{ width:34px; height:26px; padding:0; border:0; background:none; color:var(--text); font:inherit; font-size:1.35rem; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .qz-wnav button:disabled{ opacity:.25; cursor:default; }
   .qz-wmiss{ pointer-events:none; }
-  .qz-wnav + .qz-wscrub{ margin-top:-11px; }   /* ‹ 1 / 2 › halfway between the box and the bar */
+  .qz-wmiss b{ position:absolute; top:50%; width:3px; height:6px; margin:-3px 0 0 -1.5px; background:var(--card-bg); z-index:1; }   /* the lines cutting it in 5 */
+  .qz-wpad > .qz-wscrub{ margin-bottom:8px; }   /* room before the icons under it (not tapped by mistake) */
   .qz-wscrub.qz-wmiss::after{ background:#d64545; transition:width .2s; }   /* the mistakes: filling red, 5 at most */
   .qz-wframe > g path{ fill:none; stroke:var(--text); stroke-width:200; stroke-linecap:round; stroke-linejoin:round; }   /* a stroke drawn along its brush path, inside its shape */
   .qz-wb{ position:absolute; bottom:4px; z-index:2; width:38px; height:38px; padding:0; border:0; border-radius:10px; background:transparent; color:var(--sub);
@@ -348,6 +346,7 @@
   .qz-wscrub::before{ right:0; background:var(--border); }
   .qz-wscrub::after{ width:var(--p, 100%); background:var(--accent); }
   .qz-wscrub.off{ visibility:hidden; }
+  .qz-wscrub i{ position:absolute; top:50%; left:var(--p, 100%); width:4px; height:12px; margin:-6px 0 0 -2px; border-radius:1px; background:#fff; z-index:1; }   /* the stroke bar's end: a small upright rectangle */
   .gp-row[aria-disabled="true"]{ opacity:.45; cursor:default; }
 
   .qz-opt.wrong{ background:#d64545; color:#fff; border-color:#d64545; }
@@ -3794,17 +3793,12 @@ function wPlay(pad){
   const c = [...(pad.querySelector('.qz-wres').dataset.c || '')][i];
   if(hwGot.get(c)) go(); else hwCharData(c).then(go, () => {});   // (shown again later: its strokes load first)
 }
-// the word over the box, as plain characters (the one shown in the accent colour; a tap picks it), and ‹ 1 / 2 › under the box
+// the word over the box, as plain characters (the one shown in the accent colour; a tap picks it)
 const wTabs = (labels, on) => `<div class="qz-wtabs">${labels.map((l, i) => `<button type="button" class="qz-wtab${i === on ? ' on' : ''}" data-i="${i}">${l}</button>`).join('')}</div>`;
-const wNav = (on, n) => `<div class="qz-wnav"><button type="button" data-d="-1" aria-label="${tx('Prev')}"${on ? '' : ' disabled'}>‹</button>`
-  + `<span>${on + 1} / ${n}</span><button type="button" data-d="1" aria-label="${tx('Next')}"${on < n - 1 ? '' : ' disabled'}>›</button></div>`;
 const wAt = pad => +(pad.querySelector('.qz-wtab.on') || {dataset: {i: 0}}).dataset.i;   // the character shown
 function wShow(pad, i){
-  const tabs = pad.querySelectorAll('.qz-wtab');
-  tabs.forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  pad.querySelectorAll('.qz-wtab').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
   pad.querySelectorAll('.qz-whw, .qz-wch').forEach(x => { x.hidden = +x.dataset.i !== i; });
-  const nav = pad.querySelector('.qz-wnav');
-  if(nav){ nav.querySelector('span').textContent = (i + 1) + ' / ' + tabs.length; nav.querySelector('[data-d="-1"]').disabled = !i; nav.querySelector('[data-d="1"]').disabled = i >= tabs.length - 1; }
 }
 const W_IC = {   // the icons in an answered box: play / pause (the same as the TOCFL timer's), the card
   play: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7 3.8c0-1 1.1-1.6 1.9-1.1l11.3 8.2c.7.5.7 1.6 0 2.1L8.9 21.3c-.8.6-1.9 0-1.9-1.1z"/></svg>',
@@ -3817,10 +3811,10 @@ function writePad(host, chars, mark, fail, key){
   const writers = [], miss = chars.map(() => 0), done = new Set();   // mistakes: per character
   const tabs = on => wTabs(chars.map(c => `<span lang="zh-TW">${esc(c)}</span>`), on);
   const wrap = document.createElement('div'); wrap.className = 'qz-wpad';
-  // the word, the box, ‹ 1 / 2 ›, the mistakes as a bar filling red (where the stroke bar comes once answered, the same size)
+  // the word, the box, the mistakes as a bar filling red (where the stroke bar comes once answered, the same size)
   wrap.innerHTML = `${tabs(at)}
     <div class="qz-wbox">${chars.map((c, i) => `<div class="qz-whw" data-i="${i}"${i !== at ? ' hidden' : ''}></div>`).join('')}<span class="qz-wload">${tx('Loading…')}</span></div>
-    ${wNav(at, chars.length)}<div class="qz-wscrub qz-wmiss" style="--p:0%"></div>`;
+    <div class="qz-wscrub qz-wmiss" style="--p:0%">${[...Array(WRITE_MAX_MISS - 1)].map((x, k) => `<b style="left:${(k + 1) / WRITE_MAX_MISS * 100}%"></b>`).join('')}</div>`;   // (cut in 5: a part per mistake)
   host.appendChild(wrap);
   const box = wrap.querySelector('.qz-wbox');
   const sync = () => {
@@ -3857,13 +3851,12 @@ function writePad(host, chars, mark, fail, key){
   wrap.addEventListener('click', e => {
     e.stopPropagation();
     if(over || quizAnswered) return;
-    const b = e.target.closest('.qz-wtab'), d = e.target.closest('.qz-wnav [data-d]');
+    const b = e.target.closest('.qz-wtab');
     if(b) show(+b.dataset.i);   // (any character, in any order)
-    else if(d) show(Math.max(0, Math.min(chars.length - 1, at + +d.dataset.d)));
   });
   sync();
-  // answered: the character in the same box (framed green / red), the word and ‹ › to see each, ▶ and the card in the box's
-  // corners, the stroke bar under it (in place of the mistakes' bar)
+  // answered: the character in the same box (framed green / red), the word to pick each, ▶ and the card in the box's corners,
+  // the stroke bar under it (in place of the mistakes' bar)
   function reveal(){
     if(!over){ over = true; writers.forEach(w => w.cancelQuiz()); }
     const all = chars.every(c => hwGot.get(c));
@@ -3871,19 +3864,16 @@ function writePad(host, chars, mark, fail, key){
       + `<div class="qz-wbox qz-wres" data-c="${esc(chars.join(''))}">${chars.map((c, i) => `<div class="qz-wch" data-i="${i}"${i === at ? '' : ' hidden'}>${hwGot.get(c) ? hwSVG(hwGot.get(c)) : `<span class="qz-wtxt" lang="zh-TW">${esc(c)}</span>`}</div>`).join('')}`
       + (all ? `<button type="button" class="qz-wb qz-wbplay" aria-label="${tx('Play')}">${W_IC.play}</button>` : '')
       + `<button type="button" class="qz-wb qz-wbcard" data-k="${esc(key)}" aria-label="${tx('Card')}">${W_IC.card}</button></div>`
-      + wNav(at, chars.length) + `<div class="qz-wscrub${all ? '' : ' off'}" style="--p:100%"></div>`;
+      + `<div class="qz-wscrub${all ? '' : ' off'}" style="--p:100%"><i></i></div>`;
   }
   return {reveal};
 }
-qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its word, ‹ ›, ▶ / ❚❚, the card
+qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its word, ▶ / ❚❚, the card
   const pad = e.target.closest('.qz-wpad'); if(!pad || !pad.querySelector('.qz-wres')) return;
-  const t = e.target.closest('.qz-wtab'), d = e.target.closest('.qz-wnav [data-d]'), p = e.target.closest('.qz-wbplay'), c = e.target.closest('.qz-wbcard');
-  if(!t && !d && !p && !c && !e.target.closest('.qz-wscrub, .qz-wnav')) return;
+  const t = e.target.closest('.qz-wtab'), p = e.target.closest('.qz-wbplay'), c = e.target.closest('.qz-wbcard');
+  if(!t && !p && !c && !e.target.closest('.qz-wscrub')) return;
   e.stopPropagation();
-  if(t || d){
-    const n = pad.querySelectorAll('.qz-wtab').length, i = t ? +t.dataset.i : Math.max(0, Math.min(n - 1, wAt(pad) + +d.dataset.d));
-    wStop(); wCur = null; wShow(pad, i); pad.querySelector('.qz-wscrub').style.setProperty('--p', '100%');
-  }
+  if(t){ wStop(); wCur = null; wShow(pad, +t.dataset.i); pad.querySelector('.qz-wscrub').style.setProperty('--p', '100%'); }
   else if(p) wPlay(pad);
   else if(c){ wStop(); const r = D.find(x => keyOf(x) === c.dataset.k); if(r){ showPeek(r); peekHeld = false; peekEl.classList.add('stay'); suppressUntil = Date.now() + 150; } }
 }, true);
