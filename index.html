@@ -334,7 +334,6 @@
   .qz-wmiss{ pointer-events:none; }
   .qz-wmiss b{ position:absolute; top:50%; width:3px; height:6px; margin:-3px 0 0 -1.5px; background:var(--card-bg); z-index:1; }   /* the lines cutting it in 5 */
   .qz-wpad > .qz-wscrub{ margin-bottom:8px; }   /* room before the icons under it (not tapped by mistake) */
-  .qz-wpad > .qz-wscrub:not(.qz-wmiss){ height:46px; margin:-14px 0 -4px; z-index:1; }   /* the stroke bar: easy to catch with a finger (a strip 46px high, the same place) */
   .qz-wscrub.qz-wmiss::after{ background:#d64545; transition:width .2s; }   /* the mistakes: filling red, 5 at most */
   .qz-wframe > g path{ fill:none; stroke:var(--text); stroke-width:200; stroke-linecap:round; stroke-linejoin:round; }   /* a stroke drawn along its brush path, inside its shape */
   .qz-wb{ position:absolute; bottom:4px; z-index:2; width:38px; height:38px; padding:0; border:0; border-radius:10px; background:transparent; color:var(--sub);
@@ -348,6 +347,7 @@
   .qz-wscrub::after{ width:var(--p, 100%); background:var(--accent); }
   .qz-wscrub.off{ visibility:hidden; }
   .qz-wscrub i{ position:absolute; top:50%; left:var(--p, 100%); width:4px; height:12px; margin:-6px 0 0 -2px; border-radius:1px; background:#fff; z-index:1; }   /* the stroke bar's end: a small upright rectangle */
+  .qz-wscrub i::before{ content:''; position:absolute; inset:-14px -16px; }   /* …easy to grab: a finger anywhere near it holds it */
   .gp-row[aria-disabled="true"]{ opacity:.45; cursor:default; }
 
   .qz-opt.wrong{ background:#d64545; color:#fff; border-color:#d64545; }
@@ -3883,7 +3883,9 @@ qzOptions.addEventListener('pointerdown', e => {   // the bar: hold and drag to 
   if(!bar || bar.classList.contains('off') || !pad.querySelector('.qz-wres')) return;
   e.stopPropagation(); e.preventDefault();
   const i = wAt(pad);
-  const at = ev => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); };
+  const head = e.target.closest('.qz-wscrub i');
+  const off = head ? head.getBoundingClientRect().left + head.offsetWidth / 2 - e.clientX : 0;   // the end held: it moves with the finger from where it is (no jump)
+  const at = ev => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX + off - r.left) / r.width)); };
   const start = () => {
     const w = wFrame(pad, i); if(!w) return;
     wStop(); wSet(wTOf(w, at(e) * w.cum[w.n]));
