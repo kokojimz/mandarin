@@ -321,8 +321,7 @@
   .qz-whw, .qz-wch, .qz-wsvg{ position:absolute; inset:0; width:100%; height:100%; }
   .qz-whw{ touch-action:none; cursor:crosshair; }
   .qz-whw > svg{ position:absolute; inset:0; display:block; }
-  .qz-wdash .e path{ fill:none; stroke:rgba(127,127,127,.6); stroke-width:2.4px; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }   /* half of it shows: the outer half */
-  .qz-wdash .f path{ fill:var(--card-bg); }
+  .qz-wdash .e path{ fill:none; stroke:rgba(127,127,127,.7); stroke-width:4px; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }   /* (only the strip inside the edge shows) */
   .qz-wsvg{ fill:var(--text); padding:5%; box-sizing:border-box; }
   .qz-wtxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2.6rem; line-height:1; }
   .qz-wload{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.85rem; color:var(--sub); }
@@ -343,7 +342,7 @@
   .qz-wb:active{ background:var(--border); }
   .qz-wbplay{ right:4px; } .qz-wbcard{ left:4px; }
   /* the stroke bar under an answered box: as far as the character is drawn; hold and drag the knob */
-  .qz-wscrub{ position:relative; width:153px; height:38px;   /* as wide as the mistake dots it takes the place of */ cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
+  .qz-wscrub{ position:relative; width:min(230px, 100%); height:38px;   /* as wide as the box */ cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
   .qz-wscrub::before, .qz-wscrub::after{ content:''; position:absolute; left:0; top:50%; height:4px; margin-top:-2px; border-radius:2px; }
   .qz-wscrub::before{ right:0; background:var(--border); }
   .qz-wscrub::after{ width:var(--p, 100%); background:var(--accent); }
@@ -3659,23 +3658,43 @@ const fetchJSON = (u, ms) => {
 };
 function hwCharData(c){
   if(!hwData.has(c)) hwData.set(c, fetchJSON(HW_DATA[0](c), 8000).catch(() => fetchJSON(HW_DATA[1](c), 8000))
-    .then(d => { hwGot.set(c, d); return d; }, e => { hwData.delete(c); throw e; }));
+    .then(d => { hwFix(d); hwGot.set(c, d); return d; }, e => { hwData.delete(c); throw e; }));
   return hwData.get(c);
+}
+// in the Taiwan data some strokes' centre lines start with a little hook back (the first 丿 of 近, 千, 香 …: a step right, then
+// down left): no hand draws that, so a plain 丿 never matched. That first step goes: a line that turns back at once starts at the turn
+function hwFix(d){
+  d.medians = d.medians.map(m => {
+    while(m.length > 2){
+      const ax = m[1][0] - m[0][0], ay = m[1][1] - m[0][1], bx = m[2][0] - m[1][0], by = m[2][1] - m[1][1], la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if(!la || !lb || (ax * bx + ay * by) / (la * lb) >= -.2) break;
+      m = m.slice(1);
+    }
+    return m;
+  });
+  return d;
 }
 const hwLoad = chars => Promise.all([hwLib(), ...chars.map(hwCharData)]);
 let qzWStrokeEnd = 0;   // a stroke ended a moment ago (outside the card too): that tap doesn't close the quiz
 ['mouseup', 'touchend'].forEach(ev => document.addEventListener(ev, () => { if(document.querySelector('.qz-whw')) qzWStrokeEnd = Date.now(); }, true));
 // a character as plain shapes (no ids, no script: it can be kept as the answered question's HTML)
-// the same, as one dashed outline of the whole character: what to trace (the strokes come in white over it as you write them).
-// Every stroke's edge dashed, then every stroke filled with the background on top: the edges inside other strokes are covered
-const hwDash = d => { const ps = d.strokes.map(p => `<path d="${p}"/>`).join(''); return `<svg class="qz-wsvg qz-wdash" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0 900) scale(1 -1)"><g class="e">${ps}</g><g class="f">${ps}</g></g></svg>`; };
+// the same, as one dashed outline of the whole character: what to trace. The dashes lie just inside its edge (a strip that a
+// shrunk copy of the character, masked out, leaves), so the white strokes cover them as they are written; edges inside others don't show
+let wDashId = 0;
+const hwDash = d => {
+  const id = 'wd' + (++wDashId), ps = d.strokes.map(p => `<path d="${p}"/>`).join('');
+  return `<svg class="qz-wsvg qz-wdash" viewBox="0 0 1024 1024" aria-hidden="true"><defs><filter id="${id}e"><feMorphology operator="erode" radius="8"/></filter>`
+    + `<mask id="${id}m" maskUnits="userSpaceOnUse" x="-200" y="-300" width="1424" height="1424"><g fill="#fff">${ps}</g><g fill="#000" filter="url(#${id}e)">${ps}</g></mask></defs>`
+    + `<g transform="translate(0 900) scale(1 -1)"><g class="e" mask="url(#${id}m)">${ps}</g></g></svg>`;
+};
 const hwSVG = d => `<svg class="qz-wsvg" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0 900) scale(1 -1)">${d.strokes.map(p => `<path d="${p}"/>`).join('')}</g></svg>`;
-// a stroke's note: up a pentatonic scale, stroke by stroke (any run of them sounds pleasant); a little run up at the end
-function strokeNote(i, end){
+// stroke i of n's note: up a pentatonic scale over two octaves (any run of it sounds pleasant). More than 10 strokes spread
+// over those 10 notes, so it keeps rising to the end and never starts again from the bottom. i = -1: a wrong stroke (a very low note)
+function strokeNote(i, n){
   if(!SOUND_ON) return;
   const c = sfxReady(); if(!c) return;
   sfxUsed = true;
-  const SC = [0, 2, 4, 7, 9], bell = (f, t, dur, vol) => {
+  const SC = [0, 2, 4, 7, 9], k = n > 10 ? Math.round(i * 9 / (n - 1)) : i, bell = (f, t, dur, vol) => {
     const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain();
     o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.01; g2.gain.value = .25;
     o.connect(g); o2.connect(g2); g2.connect(g); g.connect(sfxOut);
@@ -3684,8 +3703,8 @@ function strokeNote(i, end){
   };
   const t0 = c.currentTime + .01;
   try{
-    if(end) [784, 988, 1175, 1568].forEach((f, k) => bell(f, t0 + k * .09, .9, .14));
-    else bell(392 * Math.pow(2, (SC[i % 5] + 12 * Math.floor(i / 5 % 2)) / 12), t0, .5, .2);
+    if(i < 0) bell(98, t0, .45, .3);   // a very low note
+    else bell(392 * Math.pow(2, (SC[k % 5] + 12 * Math.floor(k / 5)) / 12), t0, .5, .2);
   }catch(e){}
 }
 const hwColors = () => { const cs = getComputedStyle(quizCard); return {text: cs.color, accent: cs.getPropertyValue('--accent').trim() || '#e08b2b'}; };
@@ -3725,15 +3744,15 @@ function wPlay(pad){
     if(w.t >= w.n) wSet(0);   // from the start (or on from where the bar was left)
     const b = pad.querySelector('.qz-wbplay'); b.innerHTML = W_IC.pause; b.setAttribute('aria-label', tx('Pause'));
     let last = performance.now(), k = Math.floor(w.t);
-    if(w.t === k) strokeNote(k);
+    if(w.t === k) strokeNote(k, w.n);
     const step = now => {
       if(wCur !== w || !pad.isConnected) return;
       const s = Math.min(Math.floor(w.t), w.n - 1);
       const t = w.t + (now - last) / w.dur[s]; last = now;
-      if(Math.floor(t) > k && Math.floor(t) < w.n){ k = Math.floor(t); strokeNote(k); }   // a note as each stroke starts
+      if(Math.floor(t) > k && Math.floor(t) < w.n){ k = Math.floor(t); strokeNote(k, w.n); }   // a note as each stroke starts
       wSet(t);
       if(w.t < w.n) w.raf = requestAnimationFrame(step);
-      else{ wStop(); strokeNote(0, true); }
+      else wStop();
     };
     w.raf = requestAnimationFrame(step);
   };
@@ -3780,8 +3799,8 @@ function writePad(host, chars, mark, fail, key){
         drawingWidth: Math.max(12, size / 16), strokeFadeDuration: 300});
     });
     const write = i => writers[i].quiz({showHintAfterMisses: 2, highlightOnComplete: false,
-      onCorrectStroke: d => strokeNote(d.strokeNum),
-      onMistake: () => { miss[i]++; sync(); if(miss[i] >= WRITE_MAX_MISS) finish(false); },
+      onCorrectStroke: d => strokeNote(d.strokeNum, hwGot.get(chars[i]).strokes.length),   // each character its own run of notes, up to its end
+      onMistake: () => { miss[i]++; sync(); strokeNote(-1); if(miss[i] >= WRITE_MAX_MISS) finish(false); },
       onComplete: () => {
         if(over) return;
         done.add(i); sync();
@@ -3993,7 +4012,7 @@ function openQuiz(r, card){
     freezeQuizTimer();
     if(!practice && !quizResults.has(key)){ quizResults.set(key, ok); recordAnswer(r, ok, kind); }   // only the first answer per card counts (score and report); practice never counts
     if(!tone) unlockSpeech();           // the answer is read out after the sound: let iPhone speak from this tap
-    const sfxMs = playSfx(ok ? 'right' : 'wrong');   // right / wrong sound (every question type, also when the timer runs out)
+    const sfxMs = write && ok ? 0 : playSfx(ok ? 'right' : 'wrong');   // right / wrong sound (every question type, also when the timer runs out; writing right: its notes were enough)
     if(!practice && card && quizResults.get(key) === false) card.classList.add('quiz-wrong');
     updateCountSub();
     if(!practice) saveSession();
