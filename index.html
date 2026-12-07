@@ -325,7 +325,6 @@
   .qz-wsvg{ fill:var(--text); padding:5%; box-sizing:border-box; }
   .qz-wtxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2.6rem; line-height:1; }
   .qz-wload{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.85rem; color:var(--sub); }
-  .qz-wgrid{ display:none; }   /* (no 米字格 lines: kept only for answers saved with them) */
   .qz-whw[hidden], .qz-wch[hidden]{ display:none; }
   .qz-wbox.ok{ border-color:#1e9e5a; box-shadow:0 0 0 1px #1e9e5a; }   /* a character written (and the answer, right) */
   .qz-wbox.bad{ border-color:#d64545; box-shadow:0 0 0 1px #d64545; }
@@ -3636,7 +3635,7 @@ function sentenceHTML(b, filled){
 }
 // the writing quiz, online: Hanzi Writer (MIT, github.com/chanind/hanzi-writer) and its stroke data, both from jsDelivr.
 // The data in Taiwan's stroke order (animCJK) where there is one, else Make Me a Hanzi's. A box per character, one after
-// the other, its outline faint to trace; every stroke is checked in its order: a wrong one is wiped, twice wrong on a stroke shows it, 10 wrong on one character and the
+// the other, its outline dashed to trace; every stroke is checked in its order: a wrong one is wiped, twice wrong on a stroke shows it, 10 wrong on one character and the
 // question is wrong. Without the internet (or a character with no data) the card gets another question type
 const WRITE_MAX_MISS = 10;
 const HW_LIB = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js';
@@ -3684,11 +3683,23 @@ function hwFix(d){
   });
   return d;
 }
+// a writing question loaded: the strokes of the other writing questions on this page load meanwhile (small files), so the
+// next one opens at once
+function hwPrefetch(){
+  if(navigator.onLine === false) return;
+  const keys = new Set([...grid.querySelectorAll('.card[data-key]')].map(c => c.dataset.key).filter(k => !quizResults.has(k)));
+  if(!keys.size) return;
+  D.forEach(r => {
+    const k = keyOf(r); if(!keys.has(k)) return;
+    keys.delete(k);
+    if((quizKindMap.get(k) || kindOf(r)) !== 'write') return;
+    [...fullWord(r[0])].filter(c => /\p{Script=Han}/u.test(c)).forEach(c => hwCharData(c).catch(() => {}));
+  });
+}
 const hwLoad = chars => Promise.all([hwLib(), ...chars.map(hwCharData)]);
 let qzWStrokeEnd = 0;   // a stroke ended a moment ago (outside the card too): that tap doesn't close the quiz
 ['mouseup', 'touchend'].forEach(ev => document.addEventListener(ev, () => { if(document.querySelector('.qz-whw')) qzWStrokeEnd = Date.now(); }, true));
-// a character as plain shapes (no ids, no script: it can be kept as the answered question's HTML)
-// the same, as one dashed outline of the whole character: what to trace. The dashes lie just inside its edge (a strip that a
+// a character as one dashed outline of the whole character: what to trace. The dashes lie just inside its edge (a strip that a
 // shrunk copy of the character, masked out, leaves), so the white strokes cover them as they are written; edges inside others don't show
 let wDashId = 0;
 const hwDash = d => {
@@ -3697,6 +3708,7 @@ const hwDash = d => {
     + `<mask id="${id}m" maskUnits="userSpaceOnUse" x="-200" y="-300" width="1424" height="1424"><g fill="#fff">${ps}</g><g fill="#000" filter="url(#${id}e)">${ps}</g></mask></defs>`
     + `<g transform="translate(0 900) scale(1 -1)"><g class="e" mask="url(#${id}m)">${ps}</g></g></svg>`;
 };
+// a character as plain shapes (no ids, no script: it can be kept as the answered question's HTML)
 const hwSVG = d => `<svg class="qz-wsvg" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0 900) scale(1 -1)">${d.strokes.map(p => `<path d="${p}"/>`).join('')}</g></svg>`;
 // stroke i of n's note: up two octaves, every stroke a higher note than the one before, never starting again from the bottom.
 // Up to 10 strokes: the pentatonic scale (any run of it sounds pleasant); up to 15: the major scale; more: in semitones (a step
@@ -3808,12 +3820,13 @@ function writePad(host, chars, mark, fail, key){
   hwLoad(chars).then(([HW]) => {
     if(over || !wrap.isConnected) return;
     box.querySelector('.qz-wload').remove();
+    setTimeout(hwPrefetch, 400);
     const size = box.clientWidth || 260, {text, accent} = hwColors();
     chars.forEach((c, i) => {   // a box per character: written one after the other (the tabs only show them: the next ones are just outlines)
       const el = box.querySelector(`.qz-whw[data-i="${i}"]`);
       el.innerHTML = hwDash(hwGot.get(c));
       writers[i] = HW.create(el, c, {width: size, height: size, padding: size * .05, charDataLoader: hwCharData,
-        showOutline: false, showCharacter: false, strokeColor: text, drawingColor: text, highlightColor: accent, outlineColor: 'rgba(127,127,127,.22)',
+        showOutline: false, showCharacter: false, strokeColor: text, drawingColor: text, highlightColor: accent,
         drawingWidth: Math.max(12, size / 16), strokeFadeDuration: 300});
     });
     const write = i => writers[i].quiz({showHintAfterMisses: 2, highlightOnComplete: false, leniency: 1.2,   // (a finger on a phone: a little more room than the default)
@@ -3847,7 +3860,7 @@ function writePad(host, chars, mark, fail, key){
   }
   return {reveal};
 }
-qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its tabs, ▶ / ■, the card
+qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its tabs, ▶ / ❚❚, the card
   const pad = e.target.closest('.qz-wpad'); if(!pad || !pad.querySelector('.qz-wres')) return;
   const t = e.target.closest('.qz-wtab'), p = e.target.closest('.qz-wbplay'), c = e.target.closest('.qz-wbcard');
   if(!t && !p && !c && !e.target.closest('.qz-wscrub')) return;
