@@ -4974,8 +4974,10 @@ if(HAS_TTS) document.addEventListener('visibilitychange', () => {
   try{ if(s.paused) s.resume(); if(s.speaking && !s.pending) s.cancel(); }catch(e){}
   loadVoices();   // the voice objects can go stale too
 });
-function unlockSpeech(){
-  if(speechUnlocked || !HAS_TTS || !SOUND_ON || !IS_IOS) return;   // only iPhone needs it; on Edge the silent " " can hang the online voice
+// manual: a ▶ just tapped (Sound on is enough); else only when the voice reads by itself (Settings › Read aloud on): the silent
+// " " is speech too, and on iPhone speech pauses music from another app, so it isn't spoken for a voice that never comes
+function unlockSpeech(manual){
+  if(speechUnlocked || !HAS_TTS || !(manual ? SOUND_ON : ttsOn()) || !IS_IOS) return;   // only iPhone needs it; on Edge the silent " " can hang the online voice
   try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); speechUnlocked = true; }catch(e){}
 }
 // a ▶︎ / ■ button: plays the text, or stops it while it plays; does nothing with the sound off (the ▶︎ is dimmed then)
@@ -6150,7 +6152,7 @@ async function phPlay(btn, hz){
   if(!SOUND_ON) return;
   if(btn.classList.contains('playing') || btn.classList.contains('loading')){ stopSpeech(); phStopVoice(); return; }
   stopSpeech(); phStopVoice();
-  unlockSpeech();                           // this tap: so the phone's own voice may still speak later, if Gemini's does not come
+  unlockSpeech(true);                       // this tap: so the phone's own voice may still speak later, if Gemini's does not come
   if(!phAudio){ const AC = window.AudioContext || window.webkitAudioContext; if(!AC){ phDevSpeak(btn, hz); return; } phAudio = {ctx: new AC(), cache: new Map(), wait: new Map(), solo: new Map(), src: null, btn: null}; }
   const A = phAudio;
   if(A.dev && !A.cache.has(hz)){ phDevSpeak(btn, hz); return; }   // Gemini's voice quota used up: the phone's voice, at once
