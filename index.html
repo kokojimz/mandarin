@@ -314,17 +314,19 @@
   .qz-sent-en.qz-otr{ margin:0 0 10px; color:var(--text); font-size:1.05rem; line-height:1.4; font-style:normal; }   /* the translation: the question, so bigger than the small grey lines */
   .qz-ocheck{ flex:none; height:48px; margin-top:4px; font-size:1rem; font-weight:400; }
   .qz-ocheck:disabled{ opacity:.4; }
-  /* the writing quiz: pinyin and meaning as the question, a 米字格 box to draw in, its faint outline to trace */
+  /* the writing quiz: a plain box per character, its strokes as a dashed outline to trace */
   .qz-wpad{ display:flex; flex-direction:column; align-items:center; gap:10px; }
   .qz-wbox{ position:relative; display:block; aspect-ratio:1; border:1.5px solid var(--border); border-radius:10px; overflow:hidden; }
   .qz-wbox{ width:min(230px, 100%); touch-action:none; }
-  .qz-whw, .qz-wch, .qz-wsvg, .qz-wanim{ position:absolute; inset:0; width:100%; height:100%; }
+  .qz-whw, .qz-wch, .qz-wsvg{ position:absolute; inset:0; width:100%; height:100%; }
   .qz-whw{ touch-action:none; cursor:crosshair; }
-  .qz-whw svg{ display:block; }
+  .qz-whw > svg{ position:absolute; inset:0; display:block; }
+  .qz-wdash .e path{ fill:none; stroke:rgba(127,127,127,.6); stroke-width:2.4px; stroke-dasharray:4 3; vector-effect:non-scaling-stroke; }   /* half of it shows: the outer half */
+  .qz-wdash .f path{ fill:var(--card-bg); }
   .qz-wsvg{ fill:var(--text); padding:5%; box-sizing:border-box; }
   .qz-wtxt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2.6rem; line-height:1; }
-  .qz-wload{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.85rem; color:var(--sub); }  .qz-wgrid{ position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--border); stroke-width:.6; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; }
-  .qz-wanim{ background:var(--card-bg); }   /* ▶: over the answer while it plays */
+  .qz-wload{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.85rem; color:var(--sub); }
+  .qz-wgrid{ display:none; }   /* (no 米字格 lines: kept only for answers saved with them) */
   .qz-whw[hidden], .qz-wch[hidden]{ display:none; }
   .qz-wbox.ok{ border-color:#1e9e5a; box-shadow:0 0 0 1px #1e9e5a; }   /* a character written (and the answer, right) */
   .qz-wbox.bad{ border-color:#d64545; box-shadow:0 0 0 1px #d64545; }
@@ -332,14 +334,22 @@
   .qz-wtab{ width:44px; height:44px; padding:0; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text);
     display:inline-flex; align-items:center; justify-content:center; font:inherit; font-size:1.4rem; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .qz-wtab.on{ background:var(--accent); color:#fff; border-color:var(--accent); }   /* the one shown, like a chosen group */
-  .qz-wanim svg{ display:block; }
-  .qz-wplay, .qz-wcard{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:110px; height:38px; padding:0 10px; white-space:nowrap; border:1px solid var(--border); border-radius:19px;
-    background:transparent; color:var(--text); font:inherit; font-size:.9rem; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .qz-wplay:active, .qz-wcard:active{ background:var(--border); }
   .qz-wmiss{ display:flex; align-items:center; justify-content:center; gap:7px; height:38px; }   /* the mistakes: a dot each, red once made */
   .qz-wmiss i{ flex:none; width:9px; height:9px; border-radius:50%; background:rgba(127,127,127,.4); transition:background .2s; }
   .qz-wmiss i.x{ background:#d64545; }
-  .qz-wbtns{ display:flex; justify-content:center; gap:10px; }
+  .qz-wframe > g path{ fill:none; stroke:var(--text); stroke-width:200; stroke-linecap:round; stroke-linejoin:round; }   /* a stroke drawn along its brush path, inside its shape */
+  .qz-wb{ position:absolute; bottom:4px; z-index:2; width:38px; height:38px; padding:0; border:0; border-radius:10px; background:transparent; color:var(--sub);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .qz-wb:active{ background:var(--border); }
+  .qz-wbplay{ right:4px; } .qz-wbcard{ left:4px; }
+  /* the stroke bar under an answered box: as far as the character is drawn; hold and drag the knob */
+  .qz-wscrub{ position:relative; width:153px; height:38px;   /* as wide as the mistake dots it takes the place of */ cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
+  .qz-wscrub::before, .qz-wscrub::after{ content:''; position:absolute; left:0; top:50%; height:4px; margin-top:-2px; border-radius:2px; }
+  .qz-wscrub::before{ right:0; background:var(--border); }
+  .qz-wscrub::after{ width:var(--p, 100%); background:var(--accent); }
+  .qz-wscrub i{ position:absolute; top:50%; left:var(--p, 100%); width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.35); z-index:1; transition:transform .12s; }
+  .qz-wscrub.drag i{ transform:scale(1.25); }
+  .qz-wscrub.off{ visibility:hidden; }
   .gp-row[aria-disabled="true"]{ opacity:.45; cursor:default; }
 
   .qz-opt.wrong{ background:#d64545; color:#fff; border-color:#d64545; }
@@ -2372,7 +2382,7 @@ const saveReviews = () => { try{ if(quizReview.size) localStorage.setItem(LS_QRE
 function loadReviews(){
   quizReview.clear();
   try{ (JSON.parse(localStorage.getItem(LS_QREVIEW) || '[]') || []).forEach(a => { if(Array.isArray(a) && typeof a[0] === 'string' && a[1] && typeof a[1] === 'object'
-    && !(a[1].kind === 'write' && !String(a[1].opts || '').includes('qz-wres'))) quizReview.set(a[0], a[1]); }); }catch(e){}   // (a writing question kept in an older layout: dropped)
+    && !(a[1].kind === 'write' && !String(a[1].opts || '').includes('qz-wscrub'))) quizReview.set(a[0], a[1]); }); }catch(e){}   // (a writing question kept in an older layout: dropped)
 }
 const quizBtn = document.getElementById('quizBtn');
 function syncQuizBtn(){
@@ -3626,7 +3636,7 @@ function sentenceHTML(b, filled){
   return h + pyLine;
 }
 // the writing quiz, online: Hanzi Writer (MIT, github.com/chanind/hanzi-writer) and its stroke data, both from jsDelivr.
-// The data in Taiwan's stroke order (animCJK) where there is one, else Make Me a Hanzi's. A 米字格 box per character, one after
+// The data in Taiwan's stroke order (animCJK) where there is one, else Make Me a Hanzi's. A box per character, one after
 // the other, its outline faint to trace; every stroke is checked in its order: a wrong one is wiped, twice wrong on a stroke shows it, 10 wrong on one character and the
 // question is wrong. Without the internet (or a character with no data) the card gets another question type
 const WRITE_MAX_MISS = 10;
@@ -3656,6 +3666,9 @@ const hwLoad = chars => Promise.all([hwLib(), ...chars.map(hwCharData)]);
 let qzWStrokeEnd = 0;   // a stroke ended a moment ago (outside the card too): that tap doesn't close the quiz
 ['mouseup', 'touchend'].forEach(ev => document.addEventListener(ev, () => { if(document.querySelector('.qz-whw')) qzWStrokeEnd = Date.now(); }, true));
 // a character as plain shapes (no ids, no script: it can be kept as the answered question's HTML)
+// the same, as one dashed outline of the whole character: what to trace (the strokes come in white over it as you write them).
+// Every stroke's edge dashed, then every stroke filled with the background on top: the edges inside other strokes are covered
+const hwDash = d => { const ps = d.strokes.map(p => `<path d="${p}"/>`).join(''); return `<svg class="qz-wsvg qz-wdash" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0 900) scale(1 -1)"><g class="e">${ps}</g><g class="f">${ps}</g></g></svg>`; };
 const hwSVG = d => `<svg class="qz-wsvg" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0 900) scale(1 -1)">${d.strokes.map(p => `<path d="${p}"/>`).join('')}</g></svg>`;
 // a stroke's note: up a pentatonic scale, stroke by stroke (any run of them sounds pleasant); a little run up at the end
 function strokeNote(i, end){
@@ -3676,32 +3689,56 @@ function strokeNote(i, end){
   }catch(e){}
 }
 const hwColors = () => { const cs = getComputedStyle(quizCard); return {text: cs.color, accent: cs.getPropertyValue('--accent').trim() || '#e08b2b'}; };
-// ▶ under a written word: the character shown drawn stroke by stroke in its order, a note per stroke
-let wPlayTok = 0;
-function playWrite(btn){
-  const pad = btn.closest('.qz-wpad'), box = pad && pad.querySelector('.qz-wres'); if(!box) return;
-  const tab = pad.querySelector('.qz-wtab.on'), i = tab ? +tab.dataset.i : 0, c = [...(btn.dataset.c || '')][i];
-  const my = ++wPlayTok, alive = () => my === wPlayTok && btn.isConnected;
-  box.querySelectorAll('.qz-wanim').forEach(x => x.remove());
-  if(!c) return;
-  sfxWake();
-  hwLoad([c]).then(async ([HW]) => {
-    if(!alive()) return;
-    const el = document.createElement('div'); el.className = 'qz-wanim'; box.appendChild(el);   // blank (just its faint shape) over the answer
-    const size = box.clientWidth || 230;
-    const w = HW.create(el, c, {width: size, height: size, padding: Math.round(size * .05), charDataLoader: hwCharData, showCharacter: false,
-      outlineColor: 'rgba(127,127,127,.25)', strokeColor: hwColors().text, strokeAnimationSpeed: 1.1, delayBetweenStrokes: 200});
-    const n = (await hwCharData(c)).strokes.length;
-    for(let s = 0; s < n; s++){
-      if(!alive()) return;
-      strokeNote(s);
-      await new Promise(r => w.animateStroke(s, {onComplete: r}));
-      await new Promise(r => setTimeout(r, 160));
-    }
-    if(!alive()) return;
-    strokeNote(0, true);
-    setTimeout(() => { if(alive()) el.remove(); }, 1400);   // then back to the answer
-  }).catch(() => {});
+// an answered writing question: ▶ / ❚❚ at the box's bottom right plays the character shown stroke by stroke (a note per stroke),
+// the card icon at its bottom left opens the word's card, and the bar under the box follows the strokes: hold and drag it to draw them yourself
+let wAnimId = 0, wCur = null;   // wCur: the character being played / scrubbed {pad, i, n, L, dur, paths, t, raf}
+function wFrame(pad, i){   // the shown character as a frame that can show it drawn so far (t strokes, the last one partly, along its brush path)
+  if(wCur && wCur.pad === pad && wCur.i === i) return wCur;
+  wStop();
+  const c = [...(pad.querySelector('.qz-wres').dataset.c || '')][i], d = c && hwGot.get(c); if(!d) return null;
+  const id = 'wa' + (++wAnimId);
+  const L = d.medians.map(m => m.slice(1).reduce((s, p, k) => s + Math.hypot(p[0] - m[k][0], p[1] - m[k][1]), 0) + 1);
+  const ch = pad.querySelector(`.qz-wch[data-i="${i}"]`);
+  ch.innerHTML = hwDash(d) + `<svg class="qz-wsvg qz-wframe" viewBox="0 0 1024 1024" aria-hidden="true"><defs>${d.strokes.map((p, k) => `<clipPath id="${id}-${k}"><path d="${p}"/></clipPath>`).join('')}</defs>`
+    + `<g transform="translate(0 900) scale(1 -1)">${d.medians.map((m, k) => `<path clip-path="url(#${id}-${k})" d="M${m.map(p => p.join(' ')).join('L')}" stroke-dasharray="${L[k]} ${L[k]}"/>`).join('')}</g></svg>`;
+  wCur = {pad, i, n: d.strokes.length, L, dur: L.map(l => 260 + l * .75), paths: [...ch.querySelectorAll('.qz-wframe > g path')], t: 0, raf: 0};
+  wSet(wCur.n);
+  return wCur;
+}
+function wSet(t){   // draw it as far as t (0…n) and move the bar
+  const w = wCur; if(!w) return;
+  w.t = Math.max(0, Math.min(w.n, t));
+  w.paths.forEach((p, k) => { const f = Math.max(0, Math.min(1, w.t - k)); p.style.display = f > 0 ? '' : 'none'; p.style.strokeDashoffset = w.L[k] * (1 - f); });
+  const bar = w.pad.querySelector('.qz-wscrub'); if(bar) bar.style.setProperty('--p', (w.t / w.n * 100) + '%');
+}
+function wStop(){
+  if(!wCur) return;
+  cancelAnimationFrame(wCur.raf); wCur.raf = 0;
+  const b = wCur.pad.querySelector('.qz-wbplay'); if(b){ b.innerHTML = W_IC.play; b.setAttribute('aria-label', tx('Play')); }
+}
+function wPlay(pad){
+  const i = +(pad.querySelector('.qz-wtab.on') || {dataset: {i: 0}}).dataset.i;
+  if(wCur && wCur.pad === pad && wCur.i === i && wCur.raf){ wStop(); return; }   // ❚❚: pauses where it is
+  const go = () => {
+    const w = wFrame(pad, i); if(!w || !pad.isConnected) return;
+    sfxWake();
+    if(w.t >= w.n) wSet(0);   // from the start (or on from where the bar was left)
+    const b = pad.querySelector('.qz-wbplay'); b.innerHTML = W_IC.pause; b.setAttribute('aria-label', tx('Pause'));
+    let last = performance.now(), k = Math.floor(w.t);
+    if(w.t === k) strokeNote(k);
+    const step = now => {
+      if(wCur !== w || !pad.isConnected) return;
+      const s = Math.min(Math.floor(w.t), w.n - 1);
+      const t = w.t + (now - last) / w.dur[s]; last = now;
+      if(Math.floor(t) > k && Math.floor(t) < w.n){ k = Math.floor(t); strokeNote(k); }   // a note as each stroke starts
+      wSet(t);
+      if(w.t < w.n) w.raf = requestAnimationFrame(step);
+      else{ wStop(); strokeNote(0, true); }
+    };
+    w.raf = requestAnimationFrame(step);
+  };
+  const c = [...(pad.querySelector('.qz-wres').dataset.c || '')][i];
+  if(hwGot.get(c)) go(); else hwCharData(c).then(go, () => {});   // (shown again later: its strokes load first)
 }
 // the small character tabs over the box (several characters): pick the one to write, or to see once answered
 const wTabs = (labels, on) => labels.length > 1 ? `<div class="qz-wtabs">${labels.map((l, i) => `<button type="button" class="qz-wtab${i === on ? ' on' : ''}" data-i="${i}">${l}</button>`).join('')}</div>` : '';
@@ -3709,15 +3746,18 @@ function wShow(pad, i){
   pad.querySelectorAll('.qz-wtab').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
   pad.querySelectorAll('.qz-whw, .qz-wch').forEach(x => { x.hidden = +x.dataset.i !== i; });
 }
+const W_IC = {   // the icons in an answered box: play / pause (the same as the TOCFL timer's), the card
+  play: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7 3.8c0-1 1.1-1.6 1.9-1.1l11.3 8.2c.7.5.7 1.6 0 2.1L8.9 21.3c-.8.6-1.9 0-1.9-1.1z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><rect x="5" y="3.5" width="4.6" height="17" rx="1.4"/><rect x="14.4" y="3.5" width="4.6" height="17" rx="1.4"/></svg>',
+  card: '<svg class="ln" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>'};
 function writePad(host, chars, mark, fail, key){
   let at = 0, over = false;
   const writers = [], miss = chars.map(() => 0), done = new Set();   // mistakes: per character
   const tabs = on => wTabs(chars.map(c => `<span lang="zh-TW">${esc(c)}</span>`), on);
   const wrap = document.createElement('div'); wrap.className = 'qz-wpad';
-  const GRID = '<svg class="qz-wgrid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></svg>';
   // the character tabs, the box, the mistakes as dots (where Play and Card come once answered, the same height)
   wrap.innerHTML = `${tabs(0)}
-    <div class="qz-wbox">${GRID}${chars.map((c, i) => `<div class="qz-whw" data-i="${i}"${i ? ' hidden' : ''}></div>`).join('')}<span class="qz-wload">${tx('Loading…')}</span></div>
+    <div class="qz-wbox">${chars.map((c, i) => `<div class="qz-whw" data-i="${i}"${i ? ' hidden' : ''}></div>`).join('')}<span class="qz-wload">${tx('Loading…')}</span></div>
     <span class="qz-wmiss">${'<i></i>'.repeat(WRITE_MAX_MISS)}</span>`;
   host.appendChild(wrap);
   const box = wrap.querySelector('.qz-wbox');
@@ -3733,11 +3773,13 @@ function writePad(host, chars, mark, fail, key){
     box.querySelector('.qz-wload').remove();
     const size = box.clientWidth || 230, {text, accent} = hwColors();
     chars.forEach((c, i) => {   // a box per character: written one after the other (the tabs only show them: the next ones are just outlines)
-      writers[i] = HW.create(box.querySelector(`.qz-whw[data-i="${i}"]`), c, {width: size, height: size, padding: Math.round(size * .05), charDataLoader: hwCharData,
-        showOutline: true, showCharacter: false, strokeColor: text, drawingColor: text, highlightColor: accent, outlineColor: 'rgba(127,127,127,.22)',
+      const el = box.querySelector(`.qz-whw[data-i="${i}"]`);
+      el.innerHTML = hwDash(hwGot.get(c));
+      writers[i] = HW.create(el, c, {width: size, height: size, padding: size * .05, charDataLoader: hwCharData,
+        showOutline: false, showCharacter: false, strokeColor: text, drawingColor: text, highlightColor: accent, outlineColor: 'rgba(127,127,127,.22)',
         drawingWidth: Math.max(12, size / 16), strokeFadeDuration: 300});
     });
-    const write = i => writers[i].quiz({showHintAfterMisses: 2, highlightOnComplete: true,
+    const write = i => writers[i].quiz({showHintAfterMisses: 2, highlightOnComplete: false,
       onCorrectStroke: d => strokeNote(d.strokeNum),
       onMistake: () => { miss[i]++; sync(); if(miss[i] >= WRITE_MAX_MISS) finish(false); },
       onComplete: () => {
@@ -3745,7 +3787,7 @@ function writePad(host, chars, mark, fail, key){
         done.add(i); sync();
         if(i === chars.length - 1){ finish(true); return; }
         write(i + 1);   // the next character, shown in a moment
-        setTimeout(() => { if(!over && !quizAnswered) show(i + 1); }, 600);
+        setTimeout(() => { if(!over && !quizAnswered) show(i + 1); }, 1000);
       }});
     write(0);
   }).catch(() => { if(!over && wrap.isConnected && !quizAnswered){ over = true; fail(); } });   // offline, or no data for a character
@@ -3755,24 +3797,45 @@ function writePad(host, chars, mark, fail, key){
     show(+b.dataset.i);
   });
   sync();
-  // answered: the character in the same box (framed green / red), the tabs (now its characters) to see each, ▶ to see it written
+  // answered: the character in the same box (framed green / red), the tabs (now its characters) to see each, ▶ and the card in the
+  // box's corners, the stroke bar under it (where the dots were, the same height)
   function reveal(){
     if(!over){ over = true; writers.forEach(w => w.cancelQuiz()); }
+    const all = chars.every(c => hwGot.get(c));
     wrap.innerHTML = tabs(at)
-      + `<div class="qz-wbox qz-wres">${GRID}${chars.map((c, i) => `<div class="qz-wch" data-i="${i}"${i === at ? '' : ' hidden'}>${hwGot.get(c) ? hwSVG(hwGot.get(c)) : `<span class="qz-wtxt" lang="zh-TW">${esc(c)}</span>`}</div>`).join('')}</div>`
-      + `<div class="qz-wbtns">${chars.every(c => hwGot.get(c)) ? `<button type="button" class="qz-wplay" data-c="${esc(chars.join(''))}">${tx('Play')}</button>` : ''}`
-      + `<button type="button" class="qz-wcard" data-k="${esc(key)}">${tx('Card')}</button></div>`;   // Card: the word's own card (pinyin, meaning, examples…)
+      + `<div class="qz-wbox qz-wres" data-c="${esc(chars.join(''))}">${chars.map((c, i) => `<div class="qz-wch" data-i="${i}"${i === at ? '' : ' hidden'}>${hwGot.get(c) ? hwSVG(hwGot.get(c)) : `<span class="qz-wtxt" lang="zh-TW">${esc(c)}</span>`}</div>`).join('')}`
+      + (all ? `<button type="button" class="qz-wb qz-wbplay" aria-label="${tx('Play')}">${W_IC.play}</button>` : '')
+      + `<button type="button" class="qz-wb qz-wbcard" data-k="${esc(key)}" aria-label="${tx('Card')}">${W_IC.card}</button></div>`
+      + `<div class="qz-wscrub${all ? '' : ' off'}" style="--p:100%"><i></i></div>`;
   }
   return {reveal};
 }
-qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its tabs and ▶
+qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its tabs, ▶ / ■, the card
   const pad = e.target.closest('.qz-wpad'); if(!pad || !pad.querySelector('.qz-wres')) return;
-  const t = e.target.closest('.qz-wtab'), p = e.target.closest('.qz-wplay'), c = e.target.closest('.qz-wcard');
-  if(!t && !p && !c) return;
+  const t = e.target.closest('.qz-wtab'), p = e.target.closest('.qz-wbplay'), c = e.target.closest('.qz-wbcard');
+  if(!t && !p && !c && !e.target.closest('.qz-wscrub')) return;
   e.stopPropagation();
-  if(t){ wPlayTok++; pad.querySelectorAll('.qz-wanim').forEach(x => x.remove()); wShow(pad, +t.dataset.i); }
-  else if(p) playWrite(p);
-  else{ const r = D.find(x => keyOf(x) === c.dataset.k); if(r){ showPeek(r); peekHeld = false; peekEl.classList.add('stay'); suppressUntil = Date.now() + 150; } }
+  if(t){ wStop(); wCur = null; wShow(pad, +t.dataset.i); pad.querySelector('.qz-wscrub').style.setProperty('--p', '100%'); }
+  else if(p) wPlay(pad);
+  else if(c){ wStop(); const r = D.find(x => keyOf(x) === c.dataset.k); if(r){ showPeek(r); peekHeld = false; peekEl.classList.add('stay'); suppressUntil = Date.now() + 150; } }
+}, true);
+qzOptions.addEventListener('pointerdown', e => {   // the bar: hold and drag to draw the strokes back and forth
+  const bar = e.target.closest('.qz-wscrub'), pad = bar && bar.closest('.qz-wpad');
+  if(!bar || bar.classList.contains('off') || !pad.querySelector('.qz-wres')) return;
+  e.stopPropagation(); e.preventDefault();
+  const i = +(pad.querySelector('.qz-wtab.on') || {dataset: {i: 0}}).dataset.i;
+  const at = ev => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); };
+  const start = () => {
+    const w = wFrame(pad, i); if(!w) return;
+    wStop(); wSet(at(e) * w.n);
+    try{ bar.setPointerCapture(e.pointerId); }catch(x){}
+    bar.classList.add('drag');
+    const mv = ev => { if(wCur === w) wSet(at(ev) * w.n); };
+    const up = () => { bar.classList.remove('drag'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); };
+    bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  };
+  const c = [...(pad.querySelector('.qz-wres').dataset.c || '')][i];
+  if(hwGot.get(c)) start(); else hwCharData(c).then(start, () => {});
 }, true);
 function openQuiz(r, card){
   const w = r[0], correct = pyOf(r), key = keyOf(r);   // the answer in the form Settings › Pinyin picks (as said / dictionary), and only that one
@@ -4142,8 +4205,6 @@ function reviewNow(v, r){
     qzSent.querySelectorAll('.qz-sent-py').forEach(x => x.textContent = exPy(v.ex));
   }
   if(v.sub != null && !v.ex) qzSub.textContent = v.kind === 'meaning' ? pyOf(r) : meaningOf(r);
-  qzOptions.querySelectorAll('.qz-wplay').forEach(b => { b.textContent = tx('Play'); });
-  qzOptions.querySelectorAll('.qz-wcard').forEach(b => { b.textContent = tx('Card'); });
   if(v.ans && v.kind !== 'blank') qzAnswer.innerHTML = colorPinyin(pyOf(r));
 }
 function quizNav(dir){
