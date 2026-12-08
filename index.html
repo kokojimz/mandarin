@@ -2695,7 +2695,7 @@ function wireChart(box, days, groups, hist){
     const rc = svg.getBoundingClientRect(), sx = (ev.clientX - rc.left) * W / rc.width;
     const i = days.length === 1 ? 0 : Math.max(0, Math.min(days.length - 1, Math.round((sx - L) / pw * (days.length - 1))));
     const gx = days.length === 1 ? L + pw / 2 : L + i * pw / (days.length - 1);
-    const rows = groups.map(gr => { const a = hist.days[days[i]][gr.code]; return a ? `<div><i style="background:${gr.color}"></i>${esc(gr.name)} <b>${Math.round(a[0] / a[1] * 100)}%</b> <span>${a[0]}/${a[1]}</span></div>` : ''; }).join('');
+    const rows = groups.map(gr => { const a = hist.days[days[i]][gr.code]; return a ? `<div><i style="background:${gr.color}"></i>${grpLabel(gr.name)} <b>${Math.round(a[0] / a[1] * 100)}%</b> <span>${a[0]}/${a[1]}</span></div>` : ''; }).join('');
     guide.setAttribute('x1', gx); guide.setAttribute('x2', gx); guide.setAttribute('visibility', 'visible');
     tip.innerHTML = `<div><span>${shortDay(days[i])}</span></div>` + (rows || `<div><span>–</span></div>`);
     tip.hidden = false;
