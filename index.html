@@ -3432,11 +3432,11 @@ function pinyinMatches(typed, py, tones, w){
 }
 let quizLowT = null;
 function stopQuizTimer(){ clearTimeout(quizTimerT); clearTimeout(quizLowT); quizTimerT = quizLowT = null; }
-function startQuizTimer(onEnd, wait){   // wait: the bar shows full but doesn't run yet (call again to start it)
+function startQuizTimer(onEnd, wait, len){   // wait: the bar shows full but doesn't run yet (call again to start it); len: a longer time (ms)
   stopQuizTimer();
   if(!quizCfg.timer){ qzTimer.hidden = true; return; }
   qzTimer.hidden = false; qzTimer.classList.remove('low');
-  const bar = qzTimer.firstElementChild, ms = quizCfg.timer * 1000;
+  const bar = qzTimer.firstElementChild, ms = len || quizCfg.timer * 1000;
   bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth;
   if(wait) return;
   bar.style.transition = `width ${ms}ms linear`; bar.style.width = '0%';
@@ -3806,7 +3806,7 @@ const W_IC = {   // the icons in an answered box: play / pause (the same as the 
   pause: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><rect x="5" y="3.5" width="4.6" height="17" rx="1.4"/><rect x="14.4" y="3.5" width="4.6" height="17" rx="1.4"/></svg>',
   card: '<svg class="ln" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>'};
 let qzWKeep = null;   // ↻ on a writing question: {key, at}, the character it was on (it opens there again)
-function writePad(host, chars, mark, fail, key){
+function writePad(host, chars, mark, fail, key, ready){
   let at = qzWKeep && qzWKeep.key === key ? Math.min(qzWKeep.at, chars.length - 1) : 0, over = false;   // the first one, or where ↻ was tapped
   qzWKeep = null;
   const writers = [], miss = chars.map(() => 0), done = new Set();   // mistakes: per character
@@ -3848,6 +3848,7 @@ function writePad(host, chars, mark, fail, key){
         setTimeout(() => { if(!over && !quizAnswered && at === i) show(next); }, 900);
       }});
     chars.forEach((c, i) => write(i));
+    if(ready) ready();   // the boxes are up: the time can start
   }).catch(() => { if(!over && wrap.isConnected && !quizAnswered){ over = true; fail(); } });   // offline, or no data for a character
   wrap.addEventListener('click', e => {
     e.stopPropagation();
@@ -3952,7 +3953,7 @@ function openQuiz(r, card){
     if(write) wpad = writePad(qzOptions, wChars, ok => settle(ok), () => {   // no internet (or no stroke data): this card gets another type
       if(qzCurKey !== key || !quizOverlay.classList.contains('on')) return;
       quizKindMap.set(key, kindOf(r, 'write')); quizPractice = practice; openQuiz(r, card);
-    }, key);
+    }, key, () => runTimer());
     if(tone){                             // one row of tone buttons per syllable; answered once every syllable has a pick
       const rows = toneRows(r), picks = tonePicks = rows.map(() => null);
       const grid = document.createElement('div'); grid.className = 'qz-tgrid'; qzOptions.appendChild(grid);
@@ -4152,12 +4153,12 @@ function openQuiz(r, card){
   // the tone quiz: the time starts once the word has been said (at once with the sound off)
   const toneWait = tone && ttsOn() && HAS_TTS;
   let timerOn = false;
-  const runTimer = () => { if(timerOn || quizAnswered || qzCurKey !== key || !quizOverlay.classList.contains('on')) return; timerOn = true; startQuizTimer(() => settle(false)); };
+  // writing: the time per card ×3 for each character, from when the boxes are up (the bar waits full while the strokes load)
+  const runTimer = () => { if(timerOn || quizAnswered || qzCurKey !== key || !quizOverlay.classList.contains('on')) return; timerOn = true; startQuizTimer(() => settle(false), false, write ? quizCfg.timer * 3000 * wChars.length : 0); };
   qzGiveUp = () => settle(false);
-  if(write){ stopQuizTimer(); qzTimer.hidden = true; }   // writing takes its time: no timer
-  else startQuizTimer(() => settle(false), toneWait);
-  if(!toneWait) timerOn = true;
-  document.body.classList.toggle('qz-can-close', !quizCfg.timer || practice || write);
+  startQuizTimer(() => settle(false), toneWait || write);
+  if(!toneWait && !write) timerOn = true;
+  document.body.classList.toggle('qz-can-close', !quizCfg.timer || practice);
   quizOverlay.classList.add('on');
   quizOverlay.setAttribute('aria-hidden', 'false');
   if(tone) unlockSpeech();             // the tone quiz says its word a moment after this tap (other questions unlock it when answered: an early unlock pauses music)
@@ -4309,7 +4310,7 @@ quizOverlay.addEventListener('click', ev => {
     quizAnswered = false;
     const go = quizNext; quizNext = null;
     if(go) go();
-  } else if(ev.target === quizOverlay && (!quizCfg.timer || qzPracticing || qzCurKind === 'write')) closeQuiz();   // not answered yet: with the timer on there is no way back
+  } else if(ev.target === quizOverlay && (!quizCfg.timer || qzPracticing)) closeQuiz();   // not answered yet: with the timer on there is no way back
 });
 
 // CHAR_M (data): "character|syllable" -> [en, id], the character's meaning with the reading it has in the word
