@@ -2629,12 +2629,11 @@ try{ HIST = readHist(JSON.parse(localStorage.getItem(LS_HIST) || 'null')); }catc
 function saveHist(){ try{ localStorage.setItem(LS_HIST, JSON.stringify(HIST)); }catch(e){} }
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function recordAnswer(r, ok, kind){
-  const key = keyOf(r), groups = new Set([r[4]]);
-  (GROUPS_OF.get(key) || []).forEach(g => { if(active.has(g)) groups.add(g); });
+  const key = keyOf(r);
   [HIST, HIST.kinds[kind]].forEach(H => {   // all quizzes, and this question type
     if(!H) return;
     const day = H.days[dayStr()] || (H.days[dayStr()] = {});
-    groups.forEach(g => { const a = day[g] || (day[g] = [0, 0]); a[0] += ok ? 1 : 0; a[1]++; });
+    const a = day[r[4]] || (day[r[4]] = [0, 0]); a[0] += ok ? 1 : 0; a[1]++;   // under the word's own level only (N1–C1; a card you made: its group), whatever group it was quizzed in: no answer counted twice
     const c = H.cards[key] || (H.cards[key] = [0, 0, 0, 0]);
     c[ok ? 0 : 1]++; c[2] = Date.now(); c[3] = ok ? (c[3] || 0) + 1 : 0;
   });
@@ -2716,10 +2715,11 @@ function openReport(){
   const cards = Object.entries(H.cards).filter(([k]) => rows.has(k));
   const right = cards.reduce((n, [, a]) => n + a[0], 0), all = cards.reduce((n, [, a]) => n + a[0] + a[1], 0);
   const dayKeys = Object.keys(H.days).sort();
-  // groups with answers, most answered first; each keeps one colour while the dialog is open (8 at most)
-  const tot = {};
-  dayKeys.forEach(d => Object.entries(H.days[d]).forEach(([c, a]) => { tot[c] = tot[c] || [0, 0]; tot[c][0] += a[0]; tot[c][1] += a[1]; }));
-  const groups = Object.keys(tot).filter(c => LEVELS.some(l => l[0] === c)).sort((a, b) => tot[b][1] - tot[a][1]).slice(0, 8)
+  // the levels with answers (N1–C1, and the groups of cards you made), in level order; each keeps one colour while the dialog is open (8 at most).
+  // Only the words' own levels: older days also counted an answer under your groups it was in (🎓 …), the same answers twice
+  const tot = {}, own = new Set(D.map(r => r[4])), order = c => LEVELS.findIndex(l => l[0] === c);
+  dayKeys.forEach(d => Object.entries(H.days[d]).forEach(([c, a]) => { if(!own.has(c)) return; tot[c] = tot[c] || [0, 0]; tot[c][0] += a[0]; tot[c][1] += a[1]; }));
+  const groups = Object.keys(tot).filter(c => order(c) >= 0).sort((a, b) => order(a) - order(b)).slice(0, 8)
     .map((code, i) => ({code, name: lvLabel(code), color: `var(--s${i + 1})`, pct: Math.round(tot[code][0] / tot[code][1] * 100)}));
   if(!reportSel || ![...reportSel].some(c => groups.some(g => g.code === c))) reportSel = new Set(groups.slice(0, 4).map(g => g.code));
   const days = dayKeys.slice(-14);
