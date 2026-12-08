@@ -3844,6 +3844,7 @@ function writePad(host, chars, mark, fail, key, ready){
         if(over) return;
         done.add(i); sync();
         if(done.size === chars.length){ finish(true); return; }
+        if(ready) ready();   // a character written: the time starts again for the next one
         const next = [...chars.keys()].map(k => (i + 1 + k) % chars.length).find(k => !done.has(k));   // the next one to the right not written yet (else from the left)
         setTimeout(() => { if(!over && !quizAnswered && at === i) show(next); }, 900);
       }});
@@ -4153,8 +4154,8 @@ function openQuiz(r, card){
   // the tone quiz: the time starts once the word has been said (at once with the sound off)
   const toneWait = tone && ttsOn() && HAS_TTS;
   let timerOn = false;
-  // writing: the time per card ×3 for each character, from when the boxes are up (the bar waits full while the strokes load)
-  const runTimer = () => { if(timerOn || quizAnswered || qzCurKey !== key || !quizOverlay.classList.contains('on')) return; timerOn = true; startQuizTimer(() => settle(false), false, write ? quizCfg.timer * 3000 * wChars.length : 0); };
+  // writing: the time per card ×3 for a character, from when the boxes are up (the bar waits full while the strokes load), again for each character
+  const runTimer = () => { if((timerOn && !write) || quizAnswered || qzCurKey !== key || !quizOverlay.classList.contains('on')) return; timerOn = true; startQuizTimer(() => settle(false), false, write ? quizCfg.timer * 3000 : 0); };
   qzGiveUp = () => settle(false);
   startQuizTimer(() => settle(false), toneWait || write);
   if(!toneWait && !write) timerOn = true;
