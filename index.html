@@ -8924,7 +8924,8 @@ let LN_REAL = null;
 //   打電話 / 寫信 / 回信 … 給 X = 給 X 打電話 …
 const LN_TIME_W = new Set(('今天 明天 昨天 後天 前天 大後天 早上 上午 中午 下午 晚上 半夜 白天 今晚 現在 剛才 等一下 週末 今年 明年 去年 後年 前年 '
   + '每天 平常 春天 夏天 秋天 冬天 星期一 星期二 星期三 星期四 星期五 星期六 星期天 星期日 禮拜一 禮拜二 禮拜三 禮拜四 禮拜五 禮拜六 禮拜天 禮拜日 '
-  + '這個週末 下個月 上個月 下星期 上星期 下禮拜 上禮拜 周末 春假 暑假 寒假 學期 最近 剛剛 今後 將來 當初 接下來').split(' '));
+  + '這個週末 下個月 上個月 下星期 上星期 下禮拜 上禮拜 周末 春假 暑假 寒假 學期 最近 剛剛 今後 將來 當初 接下來 '
+  + '以前 以後 從前 後來').split(' '));   // (以前 on its own: before, in the past; 我以前… = 以前我…)
 const LN_TIME_PART = new Set('這 那 個 幾 天 下 上 每 星期 禮拜 月 年'.split(' '));   // pieces of a time phrase (這幾天, 這個星期天)
 const LN_SUBJ_W = new Set('我 你 您 妳 他 她 它 我們 你們 妳們 他們 她們 咱們 大家'.split(' '));
 // not a subject (a word before a time phrase that isn't one: 請問現在…, 老師說明天…, 非洲的夏天…)
