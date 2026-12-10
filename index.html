@@ -7057,12 +7057,11 @@ function openNewGroupDialog(name, forKey, pickerState){   // pickerState: from A
     if(err){ errEl.textContent = noEnd(err); inp.focus(); return; }
     const id = 'g' + (++CUSTOM.seq);
     CUSTOM.groups.push({id, name: n, refs: forKey ? [forKey] : []});
-    if(!forKey) showOnly(id);
-    closeForm();
-    applyCustomChange();
+    if(!forKey){ showOnly(id); closeForm(); }   // from the picker: no closing, the picker takes its place (a closeForm here
+    applyCustomChange();                       // would bring back the photo / sentences under the card, and the picker would cover them)
     if(forKey){ openGroupPicker(forKey, pickerState); toast(tx('Saved to "{0}"', n)); }
   };
-  const cancel = () => { closeForm(); if(forKey) openGroupPicker(forKey, pickerState); };
+  const cancel = () => { if(forKey) openGroupPicker(forKey, pickerState); else closeForm(); };
   document.getElementById('fmCancel').onclick = cancel;
   if(forKey) fmBack = cancel;                          // Esc / tapping outside also goes back to the picker
   else wireAddSeg(() => {});
