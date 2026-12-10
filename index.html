@@ -986,7 +986,14 @@
   .ln-node.write .ln-seal{ font-size:1.15rem; font-weight:600; }
   .ls-wq{ text-align:center; margin:6px 0 14px; } .ls-wq .ls-wpy{ font-size:1.25rem; font-weight:600; } .ls-wq .ls-say{ margin-top:4px; }
   .ls-wr .qz-wmiss b{ background:var(--bg); }
-  .ls-wr .qz-wtabs{ display:none; }   /* a lesson: the characters one after another, no picking */   /* (the lesson's background, not a card's) */
+  .ls-wr .qz-wtabs{ display:none; }   /* a lesson: the characters one after another, no picking */
+  .ls-wr .qz-wpad{ padding-top:18px; }
+  /* a word answered: its characters side by side, smaller, each framed: green written, red failed (and none after it);
+     (no ▶ and no stroke bar in a lesson) */
+  .ls-wr .qz-wres{ display:flex; justify-content:center; gap:8px; width:100%; aspect-ratio:auto; border:0; box-shadow:none; overflow:visible; }
+  .ls-wr .qz-wres .qz-wch{ position:relative; inset:auto; display:block; flex:none; width:var(--ws, 120px); height:var(--ws, 120px); border:2px solid var(--border); border-radius:10px; }
+  .ls-wr .qz-wres .qz-wch[hidden]{ display:block; }
+  .ls-wr .qz-wch.ok{ border-color:#1e9e5a; } .ls-wr .qz-wch.bad{ border-color:#d64545; }   /* (room over the box, where the row of characters was: under the meaning / Correct!) */   /* (the lesson's background, not a card's) */
   .ln-r{ flex:none; display:flex; align-items:center; justify-content:center; min-width:50px; color:var(--sub); }   /* as wide as three stars: a tick or a lock sits under their middle */
   .ln-r svg{ width:17px; height:17px; }
   .ln-stars{ display:flex; gap:0; color:var(--border); }   /* the same star as everywhere else */
@@ -2479,7 +2486,7 @@ let quizCfg = {...QUIZ_DEFAULT};
 const quizKinds = () => Array.isArray(quizCfg.q) ? quizCfg.q : [quizCfg.q];   // the question types picked for this quiz
 // a type that locks an option locks it for the whole quiz, mixed or not: fill in the blank and tone hide every word
 // (it would give the answer away), meaning makes every question multiple choice, tone makes typed tones count
-const quizHides = () => quizCfg.hide || quizKinds().some(k => k === 'blank' || k === 'tone' || k === 'write');
+const quizHides = () => quizCfg.hide || quizKinds().some(k => k === 'blank' || k === 'tone');   // (writing: up to you)
 const quizTones = () => quizCfg.tones || quizKinds().includes('tone');
 const quizAnswerMode = () => quizKinds().includes('meaning') ? 'choice' : quizCfg.a;
 // question types that need an example sentence of the card (the others work for every card)
@@ -2553,7 +2560,7 @@ function openQuizSettings(draft){   // draft: the unsaved choices, when coming b
   if(!wrongKeys.length) fmBox.querySelector('.seg[data-k="src"] [data-v="wrong"]').disabled = true;   // nothing wrong yet
   const sync = () => {
     // fill in the blank and tone always hide the word (it would give the answer away): the row stays, locked on "Hide the word"
-    const lock = c.q.some(k => k === 'blank' || k === 'tone' || k === 'write');
+    const lock = c.q.some(k => k === 'blank' || k === 'tone');
     fmBox.querySelectorAll('#qsHide button').forEach(b => { b.disabled = lock; b.classList.toggle('on', lock ? b.dataset.v === 'true' : String(c.hide) === b.dataset.v); });
     // meaning questions are always multiple choice: with it picked, the row stays locked on "Multiple choice"
     const choiceOnly = c.q.includes('meaning'), a = choiceOnly ? 'choice' : c.a;
@@ -3692,7 +3699,7 @@ function hwFix(d){
 // a writing question loaded: the strokes of the other writing questions on this page load meanwhile (small files), so the
 // next one opens at once
 function hwPrefetch(){
-  if(navigator.onLine === false) return;
+  if(!quizMode || navigator.onLine === false) return;   // (only while the cards' quiz runs: not for a lesson's writing)
   const keys = new Set([...grid.querySelectorAll('.card[data-key]')].map(c => c.dataset.key).filter(k => !quizResults.has(k)));
   if(!keys.size) return;
   D.forEach(r => {
@@ -3776,10 +3783,6 @@ function wStop(){
   const b = wCur.pad.querySelector('.qz-wbplay'); if(b){ b.innerHTML = W_IC.play; b.setAttribute('aria-label', tx('Play')); }
 }
 function wPlay(pad){
-  if(pad.closest('.ls-wr') && !(wCur && wCur.pad === pad && wCur.raf)){   // a lesson (no row to pick from): ▶ after the last character starts the word over
-    const n = pad.querySelectorAll('.qz-wch').length, j = wAt(pad), w = wCur && wCur.pad === pad && wCur.i === j ? wCur : null;
-    if(j === n - 1 && n > 1 && w && w.t >= w.n){ wShow(pad, 0); const b = pad.querySelector('.qz-wscrub'); if(b) b.style.setProperty('--p', '100%'); }
-  }
   const i = wAt(pad);
   if(wCur && wCur.pad === pad && wCur.i === i && wCur.raf){ wStop(); return; }   // ❚❚: pauses where it is
   const go = () => {
@@ -3796,7 +3799,7 @@ function wPlay(pad){
       if(Math.floor(t) > k && Math.floor(t) < w.n){ k = Math.floor(t); strokeNote(k, w.n); }   // a note as each stroke starts
       wSet(t);
       if(w.t < w.n) w.raf = requestAnimationFrame(step);
-      else { wStop(); if(pad.closest('.ls-wr') && i + 1 < pad.querySelectorAll('.qz-wch').length) setTimeout(() => { if(pad.isConnected && !(wCur && wCur.raf)){ wShow(pad, i + 1); wPlay(pad); } }, 350); }   // a lesson: on to the next character
+      else wStop();
     };
     w.raf = requestAnimationFrame(step);
   };
@@ -3878,9 +3881,9 @@ function writePad(host, chars, mark, fail, key, ready, isAns = () => quizAnswere
       + `<button type="button" class="qz-wb qz-wbcard" data-k="${esc(key)}" aria-label="${tx('Card')}">${W_IC.card}</button></div>`
       + `<div class="qz-wscrub${all ? '' : ' off'}" style="--p:100%"><i></i></div>`;
   }
-  return {reveal};
+  return {reveal, marks: () => chars.map((c, i) => done.has(i) ? 'ok' : miss[i] >= WRITE_MAX_MISS ? 'bad' : 'skip')};   // each character: written, failed, or not reached
 }
-const wPadClick = e => {   // an answered writing question (also when it's shown again): its word, ▶ / ❚❚, the card
+qzOptions.addEventListener('click', e => {   // an answered writing question (also when it's shown again): its word, ▶ / ❚❚, the card
   const pad = e.target.closest('.qz-wpad'); if(!pad || !pad.querySelector('.qz-wres')) return;
   const t = e.target.closest('.qz-wtab'), p = e.target.closest('.qz-wbplay'), c = e.target.closest('.qz-wbcard');
   if(!t && !p && !c && !e.target.closest('.qz-wscrub')) return;
@@ -3888,9 +3891,8 @@ const wPadClick = e => {   // an answered writing question (also when it's shown
   if(t){ wStop(); wCur = null; wShow(pad, +t.dataset.i); pad.querySelector('.qz-wscrub').style.setProperty('--p', '100%'); }
   else if(p) wPlay(pad);
   else if(c){ wStop(); const r = D.find(x => keyOf(x) === c.dataset.k); if(r){ showPeek(r); peekHeld = false; peekEl.classList.add('stay'); suppressUntil = Date.now() + 150; } }
-};
-qzOptions.addEventListener('click', wPadClick, true);
-const wPadDown = e => {   // the bar: hold and drag to draw the strokes back and forth
+}, true);
+qzOptions.addEventListener('pointerdown', e => {   // the bar: hold and drag to draw the strokes back and forth
   const bar = e.target.closest('.qz-wscrub'), pad = bar && bar.closest('.qz-wpad');
   if(!bar || bar.classList.contains('off') || !pad.querySelector('.qz-wres')) return;
   e.stopPropagation(); e.preventDefault();
@@ -3908,8 +3910,7 @@ const wPadDown = e => {   // the bar: hold and drag to draw the strokes back and
   };
   const c = [...(pad.querySelector('.qz-wres').dataset.c || '')][i];
   if(hwGot.get(c)) start(); else hwCharData(c).then(start, () => {});
-};
-qzOptions.addEventListener('pointerdown', wPadDown, true);
+}, true);
 function openQuiz(r, card){
   const w = r[0], correct = pyOf(r), key = keyOf(r);   // the answer in the form Settings › Pinyin picks (as said / dictionary), and only that one
   let kind = quizKindMap.get(key);                     // this card's question type (one of those picked): the same every time it opens in this quiz
@@ -4066,7 +4067,7 @@ function openQuiz(r, card){
     freezeQuizTimer();
     if(!practice && !quizResults.has(key)){ quizResults.set(key, ok); recordAnswer(r, ok, kind); }   // only the first answer per card counts (score and report); practice never counts
     if(!tone) unlockSpeech();           // the answer is read out after the sound: let iPhone speak from this tap
-    const sfxMs = write && ok ? playRightLater() : playSfx(ok ? 'right' : 'wrong');   // right / wrong sound (every question type, also when the timer runs out; writing right: after its last note)
+    const sfxMs = (write ? playSfxLater : playSfx)(ok ? 'right' : 'wrong');   // right / wrong sound (every question type, also when the timer runs out; writing: after its last note)
     if(!practice && card && quizResults.get(key) === false) card.classList.add('quiz-wrong');
     updateCountSub();
     if(!practice) saveSession();
@@ -5082,9 +5083,9 @@ function sfxWake(){
   if(!SOUND_ON) return;
   sfxReady();
 }
-// a word written right: the ding a moment after the last stroke's note (not on top of it); returns when it is over (ms)
-const W_RIGHT_LAG = 450;
-function playRightLater(){ if(!SOUND_ON) return 0; setTimeout(() => playSfx('right'), W_RIGHT_LAG); return W_RIGHT_LAG + 425; }
+// a writing question answered: right / wrong a moment after the last stroke's note (not on top of it); returns when it is over (ms)
+const W_SFX_LAG = 450;
+function playSfxLater(kind){ if(!SOUND_ON) return 0; setTimeout(() => playSfx(kind), W_SFX_LAG); return W_SFX_LAG + (kind === 'right' ? 425 : 495); }
 function playSfx(kind){   // 'right' | 'wrong' | 'medal'; returns how long it plays (ms), so the spoken answer can wait for it
   if(!SOUND_ON) return 0;
   if(HAS_TTS && window.speechSynthesis.speaking) stopSpeech();   // a word still being said (the last tile of Arrange the words, the tone quiz's word) would hold the sound back on iPhone
@@ -8088,6 +8089,7 @@ function lnRender(){
   const opened = lnOpenLoad(), curUk = cur >= 0 && !list[cur].test && !list[cur].exam && !list[cur].tryout ? list[cur].lv + '.' + list[cur].ui : '';
   // moved on to a new unit: it opens, even if it was closed with its arrow before
   try{ if(curUk && localStorage.getItem(LS_LNCUR) !== curUk){ if(localStorage.getItem(LS_LNCUR) != null){ opened[curUk] = true; localStorage.setItem(LS_LNOPEN, JSON.stringify(opened)); } localStorage.setItem(LS_LNCUR, curUk); } }catch(e){}
+  const unitLeft = new Set(list.filter(x => x.words || x.review || x.grammar).filter(x => !s.done[x.key]).map(x => x.lv + '.' + x.ui));   // units with a lesson still to do (their writing waits)
   list.forEach((l, i) => {
     if(l.lv !== lastLv){
       lastLv = l.lv;
@@ -8108,7 +8110,7 @@ function lnRender(){
       } else html += '<div class="ln-path">';
     }
     // writing: open once the unit's other lessons are done (or you are past them); with no internet, greyed out and saying so
-    const wOpen = l.write && list.every(x => x.lv !== l.lv || x.ui !== l.ui || x.write || s.done[x.key]);
+    const wOpen = l.write && !unitLeft.has(l.lv + '.' + l.ui);
     const st = s.done[l.key] ? 'done' : i === cur ? 'cur' : l.write && wOpen ? (navigator.onLine === false ? 'off' : 'wopen') : 'lock', sn = s.stars[l.key] || 0;
     if(l.words) lessonNo++;
     const seal = l.test ? '試' : l.review ? '復' : l.grammar ? '法' : l.exam ? '考' : l.tryout ? '模' : l.write ? '寫' : lessonNo;
@@ -8815,7 +8817,7 @@ function lnOpenLesson(l){
   if(l.test || l.review){
     openForm(`<div class="fm-title">${esc(l.test ? tx('{0} test', l.lv) : tx('Review'))}</div>
       <div class="fm-sub">${l.test ? tx('{0} questions from all the words of {1}. {2}% opens the next level.', LN_TEST_N, l.lv, LN_PASS * 100) : tx('Practice again the words you missed most.') + ' ' + tx('{0} questions', LN_REVIEW_N) + '.'}</div>
-      ${l.test && (s => lnList().slice(0, lnList().indexOf(l)).some(x => !s.done[x.key]))(lnLoad()) ? `<div class="fm-sub ln-skipnote">${tx('Already know these words? Pass it and every lesson up to here counts as done.')}</div>` : ''}
+      ${l.test && (s => lnList().slice(0, lnList().indexOf(l)).some(x => !s.done[x.key] && !x.write))(lnLoad()) ? `<div class="fm-sub ln-skipnote">${tx('Already know these words? Pass it and every lesson up to here counts as done.')}</div>` : ''}
       <div class="fm-actions"><button type="button" class="cf-btn cf-yes" id="fmOk">${tx('Start')}</button></div>`);
     fmBox.classList.add('narrow');
     document.getElementById('fmOk').onclick = () => { closeForm(); lsStart(l); };
@@ -9399,7 +9401,6 @@ lessonEl.innerHTML = `<div class="ls-top"><button type="button" class="x-btn" id
   <div class="ls-body" id="lsBody"></div><div class="ls-foot"><div class="ls-fb" id="lsFb" aria-live="polite"></div><button type="button" class="cf-btn cf-yes ls-go" id="lsGo"></button><button type="button" class="cf-btn ls-go ls-go2" id="lsGo2" hidden></button></div>`;
 document.body.appendChild(lessonEl);
 const lsBody = lessonEl.querySelector('#lsBody'), lsFb = lessonEl.querySelector('#lsFb'), lsGo = lessonEl.querySelector('#lsGo'), lsGo2 = lessonEl.querySelector('#lsGo2'), lsBar = lessonEl.querySelector('#lsBar'), lsHeartsEl = lessonEl.querySelector('#lsHearts');
-lsBody.addEventListener('click', wPadClick, true); lsBody.addEventListener('pointerdown', wPadDown, true);   // a word written: ▶ and the stroke bar, as in the cards' quiz
 ['online', 'offline'].forEach(t => addEventListener(t, () => { if(learnEl.classList.contains('on') && !LS){ const y = learnEl.scrollTop; lnRender(); learnEl.scrollTop = y; } }));   // writing practice: open / greyed out as the internet comes and goes
 let LS = null;   // the lesson running now
 function lsStart(l){
@@ -9716,6 +9717,14 @@ function lnWriteWords(l, s){   // a unit's words to write: all of them, or the 1
   return ws.map(hz => ({hz, sc: (s.miss[l.lv + '|' + hz] || 0) + Math.random()})).sort((a, b) => b.sc - a.sc).slice(0, LN_WRITE_N).map(x => x.hz)
     .sort((a, b) => ws.indexOf(a) - ws.indexOf(b));
 }
+function lsWRow(marks){   // the answer: every character of the word, side by side (see the CSS by .ls-wr .qz-wres)
+  const wp = lsBody.querySelector('.ls-wr .qz-wpad'); if(!wp) return;
+  const box = wp.querySelector('.qz-wres');
+  box.querySelectorAll('.qz-wch').forEach((c, i) => { if(marks[i] === 'skip') c.remove(); else c.classList.add(marks[i]); });   // wrong: up to the character that failed, no further
+  const n = marks.filter(m => m !== 'skip').length, ws = n === 1 ? 150 : n === 2 ? 125 : Math.min(100, Math.floor((300 - 8 * (n - 1)) / n));
+  box.style.setProperty('--ws', ws + 'px');
+  wp.querySelectorAll('.qz-wbplay, .qz-wscrub').forEach(x => x.remove());   // a lesson: no playing the strokes back
+}
 function lsWrite(q){
   const r = q.r, me = q;
   lsBody.innerHTML = `${lsCount()}<div class="ls-q">${tx('Write the word')}</div>
@@ -9726,7 +9735,14 @@ function lsWrite(q){
   const pad = writePad(lsBody.querySelector('.ls-wr'), lsWChars(r), ok => {
     if(!here() || LS.answered) return;
     LS.answered = true;
-    setTimeout(() => { if(!here()) return; pad.reveal(); lsBody.querySelectorAll('.qz-wbcard, .ls-wq').forEach(x => x.remove()); const wp = lsBody.querySelector('.qz-wpad'); if(wp) wShow(wp, 0); lsJudge(q, ok); lsLayout(); }, ok ? 500 : 250);   // (the pinyin and meaning go: Correct! / Not quite says them)
+    const marks = pad.marks();
+    setTimeout(() => {
+      if(!here()) return;
+      lsBody.querySelectorAll('.ls-wq').forEach(x => x.remove());   // (Correct! / Not quite says the pinyin and meaning)
+      if(ok){ pad.reveal(); lsBody.querySelectorAll('.qz-wbcard').forEach(x => x.remove()); lsWRow(marks); }   // right: the word, each character framed green
+      else { const b = lsBody.querySelector('.ls-wr .qz-wbox'); if(b) b.classList.add('bad'); }   // wrong: it stops right there, as you drew it, framed red
+      lsJudge(q, ok); lsLayout();
+    }, ok ? 500 : 250);   // (the pinyin and meaning go: Correct! / Not quite says them)
   }, () => {   // the strokes couldn't be fetched (the internet went): a writing practice stops; in a practice round, a meaning question instead
     if(!here()) return;
     toast(tx('Needs an internet connection'));
@@ -9879,7 +9895,7 @@ function lsJudge(q, ok){
   lnSave(s);
   LS.streak = ok ? (LS.streak || 0) + 1 : 0;
   LS.mood = ok ? 'happy' : 'sad'; lsBearRest(); lsBearReact();
-  const dur = q.k === 'w' && ok ? playRightLater() : playSfx(ok ? 'right' : 'wrong');   // a word written: the ding after its last note
+  const dur = (q.k === 'w' ? playSfxLater : playSfx)(ok ? 'right' : 'wrong');   // a word written: after its last note
   const say = q.p ? q.p.e.hz : fullWord(r[0]);
   // the answer read out (a listening question was heard already: not again); Continue cuts it off (see lsNext)
   const me = q;
