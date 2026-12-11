@@ -991,7 +991,8 @@
   /* a word answered: its characters side by side, smaller, each framed: green written, red failed (and none after it);
      (no ▶ and no stroke bar in a lesson) */
   .ls-wr .qz-wres{ display:flex; justify-content:center; gap:8px; width:100%; aspect-ratio:auto; border:0; box-shadow:none; overflow:visible; }
-  .ls-wr .qz-wres .qz-wch{ position:relative; inset:auto; display:block; flex:none; width:var(--ws, 120px); height:var(--ws, 120px); border:2px solid var(--border); border-radius:10px; }
+  .ls-wr .qz-wres .qz-wch{ position:relative; inset:auto; display:block; flex:1 1 0; min-width:0; width:auto; height:auto; aspect-ratio:1; border:2px solid var(--border); border-radius:10px; }   /* the row fills the width of the Correct! card over it */
+  .ls-wr .qz-wres .qz-wch:only-child{ flex:0 0 min(260px, 100%); }   /* one character: the size of the box it was drawn in (.qz-wbox) */
   .ls-wr .qz-wres .qz-wch[hidden]{ display:block; }
   .ls-wr .qz-wch.ok{ border-color:#1e9e5a; } .ls-wr .qz-wch.bad{ border-color:#d64545; }   /* (room over the box, where the row of characters was: under the meaning / Correct!) */   /* (the lesson's background, not a card's) */
   .ln-r{ flex:none; display:flex; align-items:center; justify-content:center; min-width:50px; color:var(--sub); }   /* as wide as three stars: a tick or a lock sits under their middle */
@@ -9721,8 +9722,6 @@ function lsWRow(marks){   // the answer: every character of the word, side by si
   const wp = lsBody.querySelector('.ls-wr .qz-wpad'); if(!wp) return;
   const box = wp.querySelector('.qz-wres');
   box.querySelectorAll('.qz-wch').forEach((c, i) => { if(marks[i] === 'skip') c.remove(); else c.classList.add(marks[i]); });   // wrong: up to the character that failed, no further
-  const n = marks.filter(m => m !== 'skip').length, ws = n === 1 ? 150 : n === 2 ? 125 : Math.min(100, Math.floor((300 - 8 * (n - 1)) / n));
-  box.style.setProperty('--ws', ws + 'px');
   wp.querySelectorAll('.qz-wbplay, .qz-wscrub').forEach(x => x.remove());   // a lesson: no playing the strokes back
 }
 function lsWrite(q){
