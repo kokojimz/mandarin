@@ -984,7 +984,8 @@
   .ln-node.lock .ln-t{ color:var(--sub); font-weight:500; }
   .ln-node.off{ opacity:.55; } .ln-node.off .ln-t{ color:var(--sub); font-weight:500; }   /* writing with no internet: there, but greyed out */
   .ln-node.write .ln-seal{ font-size:1.15rem; font-weight:600; }
-  .ls-wq{ text-align:center; margin:6px 0 14px; } .ls-wq .ls-wpy{ font-size:1.25rem; font-weight:600; } .ls-wq .ls-say{ margin-top:4px; }
+  .ls-wslot{ position:relative; margin-top:14px; } .ls-wslot .ls-fb{ margin-top:0; } .ls-ghost{ position:absolute; left:0; right:0; top:0; visibility:hidden; animation:none; }
+  .ls-wq{ text-align:center; margin:0; } .ls-wq .ls-wpy{ font-size:1.25rem; font-weight:600; } .ls-wq .ls-say{ margin-top:4px; }
   .ls-wr .qz-wmiss b{ background:var(--bg); }
   .ls-wr .qz-wtabs{ display:none; }   /* a lesson: the characters one after another, no picking */
   .ls-wr .qz-wpad{ padding-top:18px; }
@@ -9519,7 +9520,8 @@ function lsLayout(){
   lsBody.classList.toggle('free', !anchor);
   lsBody.classList.toggle('nw', !anchor && !!lsBody.querySelector('.ls-big.ls-tap'));   // a new word: the word up high, the bear lower down
   // right / wrong + the explanation: in the room under the question; if it doesn't fit, the answers move down (the body scrolls)
-  if(anchor) anchor.before(lsFb); else lessonEl.querySelector('.ls-foot').prepend(lsFb);
+  const slot = anchor && anchor.matches('.ls-wr') && lsBody.querySelector('.ls-wslot');
+  if(slot) slot.appendChild(lsFb); else if(anchor) anchor.before(lsFb); else lessonEl.querySelector('.ls-foot').prepend(lsFb);   // writing: where the pinyin and meaning were
   lsBearPlace(anchor);
 }
 // ---- the bear: a Formosan black bear that talks in listening questions (tap it to hear again), smiles at a right answer, frowns at a wrong one.
@@ -9727,7 +9729,13 @@ function lsWRow(marks){   // the answer: every character of the word, side by si
 function lsWrite(q){
   const r = q.r, me = q;
   lsBody.innerHTML = `${lsCount()}<div class="ls-q">${tx('Write the word')}</div>
-    <div class="ls-wq"><div class="ls-wpy">${colorPinyin(pyOf(r))}</div><div class="ls-say">${esc(shortMeaning(r))}</div></div><div class="ls-wr"></div>`;
+    <div class="ls-wslot"><div class="ls-wq"><div class="ls-wpy">${colorPinyin(pyOf(r))}</div><div class="ls-say">${esc(shortMeaning(r))}</div></div></div><div class="ls-wr"></div>`;
+  {   // the room over the box: as tall as Correct! / Not quite will be, so the box never moves
+    const slot = lsBody.querySelector('.ls-wslot'), g = document.createElement('div');
+    g.className = 'ls-fb ok ls-ghost';
+    g.innerHTML = `<b>${tx('Correct!')}</b><span class="w"><span lang="zh-TW">${esc(fullWord(r[0]))}</span> ${colorPinyin(pyOf(r))} · ${esc(shortMeaning(r))}</span>`;
+    slot.appendChild(g); slot.style.minHeight = Math.max(slot.querySelector('.ls-wq').offsetHeight, g.offsetHeight) + 'px'; g.remove();
+  }
   LS.answered = false; LS.opts = null;
   lsHideGo();   // written (or 5 mistakes): checked at once
   const here = () => LS && LS.qs[LS.qi] === me;
@@ -9737,13 +9745,10 @@ function lsWrite(q){
     const marks = pad.marks();
     setTimeout(() => {
       if(!here()) return;
-      const bx = () => lsBody.querySelector('.ls-wr .qz-wbox'), top0 = bx() ? bx().getBoundingClientRect().top : 0;   // the box stays where it was drawn in
       lsBody.querySelectorAll('.ls-wq').forEach(x => x.remove());   // (Correct! / Not quite says the pinyin and meaning)
       if(ok){ pad.reveal(); lsBody.querySelectorAll('.qz-wbcard').forEach(x => x.remove()); lsWRow(marks); }   // right: the word, each character framed green
       else { const b = lsBody.querySelector('.ls-wr .qz-wbox'); if(b) b.classList.add('bad'); }   // wrong: it stops right there, as you drew it, framed red
       lsJudge(q, ok); lsLayout();
-      const wp = lsBody.querySelector('.ls-wr .qz-wpad');
-      if(wp && bx()) wp.style.paddingTop = Math.max(0, parseFloat(getComputedStyle(wp).paddingTop) + top0 - bx().getBoundingClientRect().top) + 'px';   // (only a long meaning, more lines than the pinyin had, moves it down)
     }, ok ? 500 : 250);   // (the pinyin and meaning go: Correct! / Not quite says them)
   }, () => {   // the strokes couldn't be fetched (the internet went): a writing practice stops; in a practice round, a meaning question instead
     if(!here()) return;
