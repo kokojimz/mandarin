@@ -9737,10 +9737,13 @@ function lsWrite(q){
     const marks = pad.marks();
     setTimeout(() => {
       if(!here()) return;
+      const bx = () => lsBody.querySelector('.ls-wr .qz-wbox'), top0 = bx() ? bx().getBoundingClientRect().top : 0;   // the box stays where it was drawn in
       lsBody.querySelectorAll('.ls-wq').forEach(x => x.remove());   // (Correct! / Not quite says the pinyin and meaning)
       if(ok){ pad.reveal(); lsBody.querySelectorAll('.qz-wbcard').forEach(x => x.remove()); lsWRow(marks); }   // right: the word, each character framed green
       else { const b = lsBody.querySelector('.ls-wr .qz-wbox'); if(b) b.classList.add('bad'); }   // wrong: it stops right there, as you drew it, framed red
       lsJudge(q, ok); lsLayout();
+      const wp = lsBody.querySelector('.ls-wr .qz-wpad');
+      if(wp && bx()) wp.style.paddingTop = Math.max(0, parseFloat(getComputedStyle(wp).paddingTop) + top0 - bx().getBoundingClientRect().top) + 'px';   // (only a long meaning, more lines than the pinyin had, moves it down)
     }, ok ? 500 : 250);   // (the pinyin and meaning go: Correct! / Not quite says them)
   }, () => {   // the strokes couldn't be fetched (the internet went): a writing practice stops; in a practice round, a meaning question instead
     if(!here()) return;
