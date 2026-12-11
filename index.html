@@ -995,7 +995,8 @@
   .ls-wr .qz-wres .qz-wch{ position:relative; inset:auto; display:block; flex:1 1 0; min-width:0; width:auto; height:auto; aspect-ratio:1; border:2px solid var(--border); border-radius:10px; }   /* the row fills the width of the Correct! card over it */
   .ls-wr .qz-wres .qz-wch:only-child{ flex:0 0 min(260px, 100%); }   /* one character: the size of the box it was drawn in (.qz-wbox) */
   .ls-wr .qz-wres .qz-wch[hidden]{ display:block; }
-  .ls-wr .qz-wch.ok{ border-color:#1e9e5a; } .ls-wr .qz-wch.bad{ border-color:#d64545; }   /* (room over the box, where the row of characters was: under the meaning / Correct!) */   /* (the lesson's background, not a card's) */
+  .ls-wr .qz-wch.ok{ border-color:#1e9e5a; } .ls-wr .qz-wch.bad{ border-color:#d64545; }
+  .ls-wr .qz-wres .qz-wch{ border-width:1.5px; } .ls-wr .qz-wch.ok{ box-shadow:0 0 0 1px #1e9e5a; } .ls-wr .qz-wch.bad{ box-shadow:0 0 0 1px #d64545; }   /* the same frame as the box it was drawn in (.qz-wbox.ok): no jump when it turns into the answer */   /* (room over the box, where the row of characters was: under the meaning / Correct!) */   /* (the lesson's background, not a card's) */
   .ln-r{ flex:none; display:flex; align-items:center; justify-content:center; min-width:50px; color:var(--sub); }   /* as wide as three stars: a tick or a lock sits under their middle */
   .ln-r svg{ width:17px; height:17px; }
   .ln-stars{ display:flex; gap:0; color:var(--border); }   /* the same star as everywhere else */
