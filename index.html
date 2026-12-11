@@ -3891,7 +3891,7 @@ qzOptions.addEventListener('click', e => {   // an answered writing question (al
   const t = e.target.closest('.qz-wtab'), p = e.target.closest('.qz-wbplay'), c = e.target.closest('.qz-wbcard');
   if(!t && !p && !c && !e.target.closest('.qz-wscrub')) return;
   e.stopPropagation();
-  if(t){ wStop(); wCur = null; wShow(pad, +t.dataset.i); pad.querySelector('.qz-wscrub').style.setProperty('--p', '100%'); }
+  if(t){ wStop(); if(wCur && wCur.pad === pad) wSet(wCur.n); wCur = null; wShow(pad, +t.dataset.i); pad.querySelector('.qz-wscrub').style.setProperty('--p', '100%'); }   // the one left: whole again (as the full bar says when it's back)
   else if(p) wPlay(pad);
   else if(c){ wStop(); const r = D.find(x => keyOf(x) === c.dataset.k); if(r){ showPeek(r); peekHeld = false; peekEl.classList.add('stay'); suppressUntil = Date.now() + 150; } }
 }, true);
