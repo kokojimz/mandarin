@@ -583,7 +583,7 @@
   .xm-cta{ display:block; width:100%; margin-top:14px; padding:14px 0; font-size:1.05rem; font-weight:800; }
   .xm-cta small{ display:block; font-size:.75rem; font-weight:500; opacity:.9; margin-top:2px; }
   .xm-cta2{ display:block; width:100%; margin-top:8px; padding:11px 0; }
-  .xm-last{ text-align:center; color:var(--sub); font-size:.8rem; margin-top:10px; }
+  .xm-last{ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 18px; text-align:center; color:var(--sub); font-size:.8rem; margin-top:10px; }
   .xm-pill{ flex:none; padding:6px 13px; border-radius:999px; background:var(--accent); color:#fff; font-size:.78rem; font-weight:700; }
   .xm-book .xm-bt small{ display:block; color:var(--sub); font-size:.72rem; margin-top:4px; }
   .xm-pz{ padding-top:8vh; }
@@ -706,10 +706,18 @@
   .xa-pg{ flex:none; width:90px; height:6px; border-radius:9px; background:var(--border); overflow:hidden; }
   .xa-pg u{ display:block; height:100%; background:var(--accent); text-decoration:none; transition:width .2s; }
   .xm-parts .cf-btn.xa-wide{ justify-content:center; }
-  .xl-bar{ display:flex; justify-content:center; margin:22px 0 26px; }   /* the ▶ alone in the middle, room above and below */
+  .xl-bar{ display:flex; justify-content:center; align-items:center; gap:16px; flex:0 0 100%; height:62px; }   /* the ▶ in the middle, at the bottom of the page */
+  #xmRun.au .xm-foot{ flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--border); }
+  #xmNext:disabled{ display:none; }   /* in the test: there once an answer is picked */
+  #xmRun.au .xm-body .xm-tag{ margin-bottom:14px; }
+  .xl-sk{ position:relative; width:39px; height:39px; border-radius:50%; border:0; padding:0; background:var(--card-bg); color:var(--text); display:grid; place-items:center; cursor:pointer; flex:none; -webkit-tap-highlight-color:transparent; }
+  .xl-sk::after{ content:''; position:absolute; inset:-5px; }   /* the tap area, a little larger than the circle */
+  .xl-rt{ font:inherit; font-size:.9rem; font-weight:700; }   .xl-rl{ font-size:.68rem; letter-spacing:-.02em; }
+  .xl-sk[data-xlskip="0"] svg{ width:22px; height:22px; stroke-width:2; }
+  .xl-sk:active{ opacity:.6; }
+  .xl-sk svg{ width:27px; height:27px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   .xl-pb{ width:52px; height:52px; border-radius:50%; border:0; background:var(--accent); color:#fff; display:grid; place-items:center; cursor:pointer; flex:none; }
   .xl-pb.on{ box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent); }
-  .xl-bar span{ font-weight:700; color:var(--sub); }
   .xl-scr p{ display:grid; grid-template-columns:auto 1fr; column-gap:4px; margin:7px 0; line-height:1.55; font-size:.95rem; } .xl-scr p b{ color:var(--sub); font-weight:700; }
   .xl-scr p > span{ grid-column:2; }   .xl-scr .xl-py{ grid-column:2; color:var(--sub); font-size:.8rem; line-height:1.4; }   /* the pinyin under its line */
   .xl-scr .xl-tr{ grid-column:2; font-size:.85rem; line-height:1.4; margin-top:2px; }   /* its meaning under the pinyin */
@@ -1694,7 +1702,9 @@ let LANG = 'en';
 try{ if(localStorage.getItem(LS_LANG) === 'id') LANG = 'id'; }catch(e){}
 MEAN_ID.forEach((m, i) => { D[i].mi = m; });
 const ID_TEXT = {
-  "1 person studied today": "1 orang belajar hari ini", "{0} people studied today": "{0} orang belajar hari ini",
+  "Speed": "Kecepatan", "From the start": "Dari awal",
+  "Back {0} seconds": "Mundur {0} detik", "Forward {0} seconds": "Maju {0} detik",
+  "1 person studied today!": "1 orang belajar hari ini!", "{0} people studied today!": "{0} orang belajar hari ini!",
   "Install app": "Pasang aplikasi", "Write the word": "Menulis kata", "Writing practice": "Latihan menulis", "Write {0} words of this unit, stroke by stroke. Needs an internet connection.": "Tulis {0} kata dari unit ini, goresan demi goresan. Perlu koneksi internet.", "Finish this unit’s lessons first": "Selesaikan dulu pelajaran di unit ini", "Loading…": "Memuat…", "Card": "Kartu", "Needs an internet connection": "Perlu koneksi internet", "Repeat": "Ulangi", "Later": "Nanti saja", "Key words": "Kata kunci", "Why": "Kenapa", "Hanzi font": "Font hanzi", "Listening questions are skipped while the voice is off": "Soal mendengarkan dilewati selama suara mati", "Slow": "Pelan", "Normal": "Normal", "Fast": "Cepat", "OK, got it": "Oke, aku tahu", "Gemini is busy, trying another model…": "Gemini sedang sibuk, mencoba model lain…", "Gemini is busy right now. Try again in a moment.": "Gemini sedang sibuk. Coba lagi sebentar lagi.","Share": "Bagikan", "Original (tap for the translation)": "Asli (ketuk untuk terjemahan)", "Translation (tap for the original)": "Terjemahan (ketuk untuk yang asli)", "Gemini\u2019s voice is not available right now.": "Suara Gemini sedang tidak tersedia.", "Copied.": "Disalin.","Photo translation": "Terjemahan foto", "New photo": "Foto lagi", "Words": "Kosakata", "Path": "Jalur", "Cards": "Kartu", "Level test": "Ujian level", "Days in a row": "Hari berturut-turut", "Daily goal": "Target harian", "New medal!": "Medali baru!", "You passed the {0} test.": "Kamu lulus ujian {0}.", "Stars": "Bintang", "My unit": "Ke unit", "Unit {0}": "Unit {0}", "{0} test": "Ujian {0}", "Lesson {0}": "Pelajaran {0}", "{0} lessons": "{0} pelajaran", "Finish the lesson before it first": "Selesaikan dulu pelajaran sebelumnya", "{0} words": "{0} kata", "Gemini’s voice quota is used up: the phone’s voice is used instead.": "Kuota suara Gemini habis, sekarang pakai suara HP.", "Tap the photo to enlarge it": "Ketuk foto untuk memperbesar", "Open card": "Buka kartu", "Gemini API key": "Kunci API Gemini", "Free from Google AI Studio. The photo is sent to Google to be read; the key stays in this browser.": "Gratis dari Google AI Studio. Foto dikirim ke Google untuk dibaca; kuncinya hanya tersimpan di browser ini.", "Remove": "Hapus", "Save": "Simpan", "That doesn\u2019t look like an API key.": "Itu sepertinya bukan kunci API.", "Reading the photo…": "Membaca foto…", "No internet connection.": "Tidak ada internet.", "The free quota is used up for now. Try again later.": "Kuota gratis sedang habis. Coba lagi nanti.", "The API key doesn\u2019t work.": "Kunci API tidak bisa dipakai.", "The photo couldn\u2019t be read. Try again.": "Foto tidak bisa dibaca. Coba lagi.","Analyze a sentence": "Analisis kalimat", "Take a photo, hold the text and tap Copy (Live Text), then paste it here.": "Foto teksnya, tahan teksnya lalu ketuk Salin (Teks Langsung), lalu tempel di sini.", "Paste Chinese text here…": "Tempel teks Mandarin di sini…", "Paste": "Tempel", "Clear": "Hapus", "No Chinese text found.": "Tidak ada teks Mandarin.", "A greyed-out word is not one of the cards: its meaning is put together from its parts, a guess.": "Kata yang redup tidak ada di kartu: artinya gabungan arti per bagian, hanya perkiraan.", "Only the first 1500 characters are shown.": "Hanya 1500 karakter pertama yang ditampilkan.", "Hold the box and tap Paste.": "Tahan kotaknya lalu ketuk Tempel.", "Analyze this sentence": "Analisis kalimat ini","The cards are shuffled, choose how to sort them again.": "Kartu sedang acak, pilih cara mengurutkannya lagi.", "Sort (cards are shuffled)": "Urutkan (kartu sedang diacak)", "Read aloud automatically": "Bacakan otomatis", "Give up": "Menyerah", "Try again": "Coba lagi", "Read again": "Baca ulang", "Skipped while the voice is off": "Dilewati selama suara mati", "Arrange the words": "Merangkai kata", "Tap the words in the right order.": "Ketuk kata-katanya sesuai urutan yang benar.", "Listen and type the pinyin.": "Dengarkan lalu ketik pinyinnya.", "Group order": "Urutan grup", "Tap your groups in the order you want them.": "Ketuk grupmu sesuai urutan yang kamu mau.", "Each tab becomes a group named after it. The columns, from left to right:": "Setiap tab jadi satu grup dengan nama tab itu. Urutan kolom dari kiri ke kanan:", "* Required. Pinyin: yìn ní rén or yin4 ni2 ren2.": "* Wajib. Pinyin: yìn ní rén atau yin4 ni2 ren2.", "More sentences: repeat the row, change only the sentence.": "Lebih dari satu kalimat: ulangi barisnya, ganti kalimatnya saja.", "A sentence needs the word, its pinyin and an English translation.": "Kalimat harus memuat kata dan pinyinnya, serta terjemahan Inggris.", "Make an empty group, a synced group, or star many cards at once.": "Buat grup kosong, grup sinkron, atau beri bintang ke banyak kartu sekaligus.", "Synced": "Sinkron", "Starred": "Berbintang", "Group 1": "Grup 1", "Your synced groups": "Grup sinkronmu", "Upload an Excel file or paste a Google Sheets link.": "Upload file Excel atau tempel link Google Sheets.", "File format": "Format file", "For Excel and Google Sheets. Every tab is read. The columns, from left to right:": "Untuk Excel dan Google Sheets. Semua tab dibaca. Urutan kolom dari kiri ke kanan:", "* An empty group cell uses the group above. Each group in the file becomes a new group.": "* Sel grup yang kosong ikut grup di atasnya. Setiap grup di file jadi grup baru.", "Fullscreen": "Layar penuh", "Excel file": "File Excel", "Upload Excel": "Upload Excel", "Create new": "Buat baru", "Choose the groups to add.": "Pilih grup yang mau ditambahkan.", "This group will be added.": "Grup ini akan ditambahkan.", "Not found: {0}": "Tidak ditemukan: {0}", "Choose at least one group.": "Pilih minimal satu grup.", "No hanzi were found in this sheet.": "Tidak ada hanzi di sheet ini.", "Google Sheets link": "Link Google Sheets", "Show groups": "Tampilkan grup", "Hide groups": "Sembunyikan grup", "Pinyin tones": "Nada pinyin", "As spoken": "Sesuai ucapan", "Dictionary": "Kamus", "Previous quiz": "Kuis sebelumnya", "Next quiz": "Kuis berikutnya", "No results for this quiz yet.": "Belum ada hasil untuk kuis ini.", "Settings": "Pengaturan", "Shuffle": "Acak", "Reveal / hide all": "Buka / tutup semua", "Start quiz": "Mulai kuis", "Start": "Mulai", "漢字 / pīnyīn / meaning…": "漢字 / pīnyīn / arti…", "Search by hanzi, pinyin or meaning": "Cari berdasarkan hanzi, pinyin, atau arti", "Found a bug?": "Nemu bug?", "Cancel": "Batal", "Check": "Periksa", "OK": "OK", "{0} — hold to rename or delete": "{0} — tahan untuk ganti nama atau hapus", "All": "Semua", "New group": "Grup baru", "Pinyin of the word": "Pinyin kata", "Fill in the blank": "Isi bagian kosong", "Meaning of the word": "Arti kata", "Which meaning matches this word?": "Arti mana yang sesuai dengan kata ini?", "Multiple choice": "Pilihan ganda", "Type it": "Ketik", "Quiz": "Kuis", "Choose how you want to be quizzed.": "Atur cara kuis yang kamu inginkan.", "Question": "Soal", "Card display": "Tampilan kartu", "Show the word": "Tampilkan kata", "Hide the word": "Sembunyikan kata", "Answer": "Jawaban", "Choices": "Jumlah pilihan", "Tones in typed pinyin": "Nada pada pinyin yang diketik", "Must match": "Harus tepat", "Ignore": "Abaikan", "Time per card": "Waktu per kartu", "Off": "Mati", "{0}s": "{0} dtk", "Exit quiz mode?": "Keluar dari mode kuis?", "Exiting quiz mode will reset your quiz score.": "Keluar dari mode kuis akan mengatur ulang skormu.", "Exit": "Keluar", "Type the missing word.": "Ketik kata yang hilang.", "Which word fills the blank?": "Kata mana yang mengisi bagian kosong?", "Type the pinyin of this word.": "Ketik pinyin kata ini.", "Which pinyin matches this word?": "Pinyin mana yang sesuai dengan kata ini?", "Delete": "Hapus", "Edit": "Ubah", "Bookmark": "Penanda", "Add to group": "Tambahkan ke grup", "Play pronunciation": "Putar pelafalan", "Stop": "Berhenti", "Delete card?": "Hapus kartu?", "The card \"{0}\" will be deleted from \"{1}\". This cannot be undone.": "Kartu \"{0}\" akan dihapus dari \"{1}\". Tindakan ini tidak bisa dibatalkan.", "Continue from {0}": "Lanjutkan dari {0}", "Remove bookmark?": "Hapus penanda?", "The card \"{0}\" will no longer be marked as your bookmark.": "Kartu \"{0}\" tidak akan ditandai lagi sebagai penandamu.", "Change bookmark?": "Ganti penanda?", "Your current bookmark on \"{0}\" will be replaced with this card.": "Penandamu saat ini di \"{0}\" akan diganti dengan kartu ini.", "Your current bookmark will be replaced with this card.": "Penandamu saat ini akan diganti dengan kartu ini.", "Change": "Ganti", "Set bookmark?": "Pasang penanda?", "This card will be marked as your bookmark so you can jump back to it later.": "Kartu ini akan ditandai sebagai penanda supaya kamu bisa kembali ke sini nanti.", "Set": "Pasang", "Taiwan": "Taiwan", "China": "Tiongkok", "Singapore": "Singapura", "Automatic": "Otomatis", "Voice": "Jenis suara", "Tap a voice to hear it.": "Ketuk suara untuk mendengarnya.", "No Chinese voices were found on this device.": "Tidak ada suara bahasa Mandarin di perangkat ini.", "Tap and hold a card for details": "Ketuk dan tahan kartu untuk lihat detail", "Prev": "Kembali", "Next": "Lanjut", "Jump to page {0}-{1}": "Lompat ke halaman {0}-{1}", "Jump to a page between {0} and {1}": "Lompat ke halaman antara {0} dan {1}", "Page number {0} to {1}": "Nomor halaman {0} sampai {1}", "Add a card to {0}": "Tambahkan kartu ke {0}", "Add card": "Tambah kartu", "Give your new group a name.": "Beri nama untuk grup barumu.", "Group name": "Nama grup", "Create": "Buat", "Saved to \"{0}\"": "Disimpan ke \"{0}\"", "Please type a name.": "Silakan ketik nama.", "That name is reserved.": "Nama itu tidak bisa dipakai.", "A group with this name already exists.": "Grup dengan nama ini sudah ada.", "Create new group": "Buat grup baru", "Done": "Selesai", "Cards you made stay in their own group": "Kartu buatanmu tetap berada di grupnya sendiri", "Edit group": "Ubah grup", "This group has 1 card.": "Grup ini berisi 1 kartu.", "This group has {0} cards.": "Grup ini berisi {0} kartu.", "Delete group?": "Hapus grup?", "The group \"{0}\" will be deleted": "Grup \"{0}\" akan dihapus", ", together with the 1 card you made in it": ", beserta 1 kartu yang kamu buat di dalamnya", ", together with the {0} cards you made in it": ", beserta {0} kartu yang kamu buat di dalamnya", ". Saved TOCFL cards stay in TOCFL. This cannot be undone": ". Kartu TOCFL yang disimpan tetap ada di TOCFL. Tindakan ini tidak bisa dibatalkan", "Edit card": "Ubah kartu", "New card": "Kartu baru", "Card in \"{0}\".": "Kartu di \"{0}\".", "Add a card to \"{0}\".": "Tambahkan kartu ke \"{0}\".", "yìn ní rén  or  yin4 ni2 ren2": "yìn ní rén  atau  yin4 ni2 ren2", "Example sentences (optional)": "Contoh kalimat (opsional)", "Add sentence": "Tambah kalimat", "Sentence {0}: please type the sentence.": "Kalimat {0}: silakan ketik kalimatnya.", "Sentence {0} must contain the word \"{1}\".": "Kalimat {0} harus memuat kata \"{1}\".", "Sentence {0}: please type the pinyin.": "Kalimat {0}: silakan ketik pinyinnya.", "Sentence {0}: the pinyin must contain \"{1}\".": "Kalimat {0}: pinyinnya harus memuat \"{1}\".", "Sentence {0}: please type the English translation.": "Kalimat {0}: silakan ketik terjemahan bahasa Inggrisnya.", "1 sentence left out": "1 kalimat tidak dipakai", "{0} sentences left out": "{0} kalimat tidak dipakai", "Sentence {0}": "Kalimat {0}", "Sentence": "Kalimat", "Add": "Tambah", "\"{0}\" is already in your group \"{1}\".": "\"{0}\" sudah ada di grupmu \"{1}\".", "\"{0}\" is already a TOCFL card ({1}). TOCFL cards can't be added or edited.": "\"{0}\" sudah menjadi kartu TOCFL ({1}). Kartu TOCFL tidak bisa ditambahkan atau diubah.", "Pinyin suggested per character, please check the tones.": "Pinyin disarankan per karakter, mohon periksa nadanya.", "Please type the hanzi.": "Silakan ketik hanzinya.", "Hanzi must contain Chinese characters.": "Hanzi harus berisi karakter Mandarin.", "\"{0}\" is already a TOCFL card ({1}) and can't be added or edited.": "\"{0}\" sudah menjadi kartu TOCFL ({1}) dan tidak bisa ditambahkan atau diubah.", "Please type the pinyin.": "Silakan ketik pinyinnya.", "The card \"{0}\" will be deleted. This cannot be undone.": "Kartu \"{0}\" akan dihapus. Tindakan ini tidak bisa dibatalkan.", "Export backup": "Ekspor cadangan", "Your groups, saved cards, bookmark, quiz report, Path progress and settings will be saved in this file.": "Grup, kartu tersimpan, penanda, rapor kuis, progres Jalur, dan pengaturanmu akan disimpan di file ini.", "File name": "Nama file", "Export": "Ekspor", "Import": "Impor", "Backup exported": "Cadangan berhasil diekspor", "Backup exported: {0}": "Cadangan diekspor: {0}", "Export failed on this device": "Ekspor gagal di perangkat ini", "This is not an Ollie backup": "Ini bukan file cadangan Ollie", "Import backup?": "Impor cadangan?", "Your groups, saved cards, bookmark, quiz report, Path progress and settings will be replaced with the ones in this file ({0}, {1})": "Grup, kartu tersimpan, penanda, rapor kuis, progres Jalur, dan pengaturanmu akan diganti dengan isi file ini ({0}, {1})", "Imported {0}, {1}": "Berhasil mengimpor {0}, {1}", " ({0} skipped)": " ({0} dilewati)", "Could not read this file": "File ini tidak bisa dibaca", "1 group": "1 grup", "{0} groups": "{0} grup", "1 card": "1 kartu", "{0} cards": "{0} kartu", "Change how the app looks and sounds.": "Atur tampilan, suara, dan bahasa aplikasi.", "Backup": "Cadangan", "Language": "Bahasa", "Meaning (English)": "Arti (Inggris)", "Meaning (Indonesian)": "Arti (Indonesia)", "Translation (English)": "Terjemahan (Inggris)", "Translation (Indonesian)": "Terjemahan (Indonesia)", "Please type the English meaning.": "Silakan ketik arti dalam bahasa Inggris.", "Reading the sheet…": "Membaca sheet…", "Choose the sheets to add.": "Pilih sheet yang mau ditambahkan.", "This sheet will be added.": "Sheet ini akan ditambahkan.", "No cards found": "Tidak ada kartu", "Choose at least one sheet.": "Pilih minimal satu sheet.", "This is not a Google Sheets link.": "Ini bukan link Google Sheets.", "Couldn't read this sheet. Make sure it's shared with \"Anyone with the link\" and you're online.": "Sheet ini tidak bisa dibaca. Pastikan aksesnya \"Siapa saja yang memiliki link\" dan kamu sedang online.", "Sheet": "Sheet", "Sync": "Sinkron", "Syncing…": "Menyinkronkan…", "Synced: {0}": "Tersinkron: {0}", "Last synced {0}": "Terakhir disinkron {0}", "1 row skipped": "1 baris dilewati", "{0} rows skipped": "{0} baris dilewati", "This sheet was not found in the spreadsheet.": "Sheet ini tidak ditemukan di spreadsheet.", "Added {0}": "Ditambahkan {0}", "This viewer doesn't let the app go online. Open the file in a browser (Safari, Chrome) to use sheet links.": "Penampil ini tidak mengizinkan aplikasi terhubung ke internet. Buka file ini di browser (Safari, Chrome) untuk memakai link sheet.", "Cards of this group come from its Google Sheet": "Kartu grup ini berasal dari Google Sheet-nya", "The group \"{0}\" and its cards will be deleted. Your Google Sheet stays as it is.": "Grup \"{0}\" beserta kartunya akan dihapus. Google Sheet-mu tetap seperti semula.", "Sheet format": "Format sheet", "Hanzi": "Hanzi", "Pinyin": "Pinyin", "Pinyin (sentence)": "Pinyin (kalimat)", "Think too long and Saber will take you airborne.": "Kebanyakan mikir keburu diangkat Saber.", "Report": "Rapor", "Your learning progress, day by day.": "Progres belajarmu dari hari ke hari.", "No results yet. Answer a few cards in quiz mode or Path, then come back here.": "Belum ada hasil. Jawab beberapa kartu di mode kuis atau Jalur, lalu kembali ke sini.", "Cards quizzed": "Kartu dikuis", "Correct": "Benar", "Day streak": "Hari beruntun", "Correct answers per day": "Jawaban benar per hari", "Tap the chart to see the numbers of a day.": "Ketuk grafik untuk melihat angka di hari itu.", "Often wrong": "Sering salah", "Often wrong ({0})": "Sering salah ({0})", "All selected cards": "Semua kartu terpilih", "Wrong {0}× of {1}": "Salah {0}× dari {1}", "No wrong answers yet.": "Belum ada jawaban salah.", "Right {0} of {1} times in a row": "Benar {0} dari {1} kali berturut-turut", "A card leaves this list after {0} right answers in a row.": "Kartu hilang dari daftar ini setelah {0} kali benar berturut-turut.", "End": "Akhiri", "Quiz settings": "Pengaturan kuis", "Restart quiz?": "Mulai ulang kuis?", "The quiz starts again and your quiz score is reset.": "Kuis dimulai lagi dari awal dan skormu diatur ulang.", "Restart": "Mulai ulang", "Clear history": "Hapus riwayat", "Clear quiz history?": "Hapus riwayat kuis?", "All quiz results in the report will be deleted. This cannot be undone.": "Semua hasil kuis di rapor akan dihapus. Tindakan ini tidak bisa dibatalkan.", "Meaning of each character": "Arti tiap karakter", "No meaning yet": "Belum ada arti", "Sound": "Suara", "On": "Nyala", "Close": "Tutup", "1 more example": "1 contoh lainnya", "{0} more examples": "{0} contoh lainnya", "Previous card": "Kartu sebelumnya", "Next card": "Kartu berikutnya", "Pick one or more.": "Pilih satu atau lebih.", "Select question": "Pilih soal", "Select voice": "Pilih suara", "Mixed ({0})": "Campuran ({0})", "Tone of the word": "Nada kata", "Listen and pick the tones.": "Dengarkan lalu pilih nadanya.", "Tone:": "Nada:", "1st": "1", "2nd": "2", "3rd": "3", "4th": "4", "Neutral": "Netral", "Sort": "Urutkan", "Order": "Urutan", "Group": "Grup", "Choose how the cards are ordered.": "Pilih cara mengurutkan kartu."};
 // tx('Saved to "{0}"', name): the text in the chosen language, with {0}, {1}… filled in
 function tx(s, ...a){
@@ -3952,6 +3962,7 @@ function wShow(pad, i){
 const W_IC = {   // the icons in an answered box: play / pause (the same as the TOCFL timer's), the card
   play: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7 3.8c0-1 1.1-1.6 1.9-1.1l11.3 8.2c.7.5.7 1.6 0 2.1L8.9 21.3c-.8.6-1.9 0-1.9-1.1z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><rect x="5" y="3.5" width="4.6" height="17" rx="1.4"/><rect x="14.4" y="3.5" width="4.6" height="17" rx="1.4"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.6"/></svg>',
   card: '<svg class="ln" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>'};
 let qzWKeep = null;   // ↻ on a writing question: {key, at}, the character it was on (it opens there again)
 function writePad(host, chars, mark, fail, key, ready, isAns = () => quizAnswered){   // isAns: answered already (a lesson has its own)
@@ -7775,7 +7786,7 @@ function backupData(){
     fullscreen: FS_ON,
     custom: CUSTOM,                                      // your groups: saved cards (refs) and the cards you made
     history: HIST,                                       // quiz results for the report
-    learn: lnLoad(),                                     // Learn: lessons done, stars, streak days, the daily review's schedule
+    learn: lnLoad(),                                     // Path: lessons done, stars, streak days, the daily review's schedule
     exam: xmLoadK('r'),                                  // the TOCFL reading test: practice answers, simulation results
     examRun: xmRunLoadK('r'),                            // a simulation left halfway: it goes on where it stopped
     listen: xmLoadK('l'), listenRun: xmRunLoadK('l'),    // the same for the listening test
@@ -7784,7 +7795,8 @@ function backupData(){
     hzFont: HZ_FONT,                                     // 黑體 / 楷體
     buddy: mascotMineV,                                  // your bear: Ollie or Misha
     read: READ_ON,                                       // the voice on or off (the bear's setting, the quiz's speaker)
-    speed: SPEED,                                        // how fast it speaks in Learn
+    speed: SPEED,                                        // how fast it speaks in Path
+    listenRate: xlRate,                                  // how fast the listening recordings run in practice
     practice: (() => { try{ const p = JSON.parse(localStorage.getItem(LS_PRAC) || '[]'); return Array.isArray(p) ? p : []; }catch(e){ return []; } })()   // the units picked for Review practice
   };
 }
@@ -7905,6 +7917,7 @@ function importBackup(data){
       if(data.hzFont === 'hei' || data.hzFont === 'kai') setHzFont(data.hzFont);
       if(data.buddy === 'bear' || data.buddy === 'brown') bpPick(data.buddy);
       if(typeof data.read === 'boolean'){ setRead(data.read); syncQzSnd(); }
+      if(XL_RATES.includes(data.listenRate)){ xlRate = data.listenRate; try{ localStorage.setItem(LS_XLR, xlRate); }catch(e){} }
       if(TTS_SPEEDS[data.speed]){ SPEED = data.speed; try{ localStorage.setItem(LS_SPEED, SPEED); }catch(e){} }
       if(Array.isArray(data.practice)){ try{ localStorage.setItem(LS_PRAC, JSON.stringify(data.practice.filter(k => typeof k === 'string' && k.length < 20).slice(0, 300))); }catch(e){} }
       if(typeof data.voice === 'string' || data.voice === null){
@@ -8610,7 +8623,7 @@ Object.assign(ID_TEXT, { "Mock tests from SC-TOP, with explanations": "Soal lati
   "End the test?": "Akhiri ujian?", "End": "Akhiri", "Leave": "Keluar",
   "Score": "Skor", "Right": "Benar", "Answered": "Dijawab", "Time": "Waktu", "Level {0}": "Level {0}",
   "Review the answers": "Lihat pembahasan", "Back": "Kembali", "Swipe right to go back to the cards": "Geser ke kanan untuk kembali ke kartu",
-  "Previous": "Sebelumnya", "{0}/{1} answered": "{0}/{1} terjawab", "audio + {0} s": "audio + {0} dtk", "Reset {0}?": "Reset {0}?", "All your answers in this volume will be cleared.": "Semua jawabanmu di volume ini akan dihapus.", "{0} reset": "{0} direset", "Last result: {0}": "Hasil terakhir: {0}", "{0}/{1} done · {2} right": "{0}/{1} dikerjakan · {2} benar", "{0} questions": "{0} soal", "Continue the test": "Lanjutkan ujian", "{0}/{1} answered · {2} left": "{0}/{1} dijawab · sisa {2}", "Start a new test": "Mulai ujian baru", "Like the real test: the explanations come at the end, with your score (0–700) and level.": "Seperti ujian asli: pembahasan baru di akhir, lengkap dengan skor (0–700) dan level.", "min": "menit", "questions": "soal", "Pick a volume. Answer one question at a time; the explanation comes right after.": "Pilih volume. Jawab satu per satu, pembahasan langsung muncul setelahnya.", "Start a new test?": "Mulai ujian baru?", "The paused test will be lost.": "Ujian yang dijeda akan hilang.", "Test paused": "Ujian dijeda", "The clock is stopped. Your answers are kept, even if you close the app.": "Waktu berhenti. Jawabanmu tetap tersimpan, walaupun aplikasinya ditutup.", "Save and exit": "Simpan & keluar", "End the test and see the score": "Akhiri ujian & lihat skor", "Pause": "Jeda", "Reading score": "Skor membaca", "Fewer than {0} answers: the score is lowered in proportion.": "Kurang dari {0} jawaban: skornya dikurangi sebanding.", "With fewer than {0} answers the score is lowered in proportion.": "Kalau jawabanmu kurang dari {0}, skornya dikurangi sebanding.", "Start the test": "Mulai ujian"});
+  "Previous": "Sebelumnya", "{0}/{1} answered": "{0}/{1} terjawab", "audio + {0} s": "audio + {0} dtk", "Reset {0}?": "Reset {0}?", "All your answers in this volume will be cleared.": "Semua jawabanmu di volume ini akan dihapus.", "{0} reset": "{0} direset", "Last: {0}": "Terakhir: {0}", "Highest: {0}": "Tertinggi: {0}", "{0}/{1} done · {2} right": "{0}/{1} dikerjakan · {2} benar", "{0} questions": "{0} soal", "Continue the test": "Lanjutkan ujian", "{0}/{1} answered · {2} left": "{0}/{1} dijawab · sisa {2}", "Start a new test": "Mulai ujian baru", "Like the real test: the explanations come at the end, with your score (0–700) and level.": "Seperti ujian asli: pembahasan baru di akhir, lengkap dengan skor (0–700) dan level.", "min": "menit", "questions": "soal", "Pick a volume. Answer one question at a time; the explanation comes right after.": "Pilih volume. Jawab satu per satu, pembahasan langsung muncul setelahnya.", "Start a new test?": "Mulai ujian baru?", "The paused test will be lost.": "Ujian yang dijeda akan hilang.", "Test paused": "Ujian dijeda", "The clock is stopped. Your answers are kept, even if you close the app.": "Waktu berhenti. Jawabanmu tetap tersimpan, walaupun aplikasinya ditutup.", "Save and exit": "Simpan & keluar", "End the test and see the score": "Akhiri ujian & lihat skor", "Pause": "Jeda", "Reading score": "Skor membaca", "Fewer than {0} answers: the score is lowered in proportion.": "Kurang dari {0} jawaban: skornya dikurangi sebanding.", "With fewer than {0} answers the score is lowered in proportion.": "Kalau jawabanmu kurang dari {0}, skornya dikurangi sebanding.", "Start the test": "Mulai ujian"});
 
 function xmLoad(){ try{ const s = JSON.parse(localStorage.getItem(XM_LS) || '{}'); return {p: s.p || {}, h: s.h || []}; }catch(e){ return {p: {}, h: []}; } }
 function xmSaveSt(s){ try{ localStorage.setItem(XM_LS, JSON.stringify(s)); }catch(e){} }
@@ -8748,8 +8761,8 @@ function xmLevel(score){
 }
 let XM_NOV_CAT = [195, 305];   // the CAT's Novice 1 and 2
 const xmNovK = score => score >= XM_NOV_CAT[1] ? 2 : score >= XM_NOV_CAT[0] ? 1 : 0;
-const xmLvName = (k, score) => k ? `${tx('Level {0}', k)} · ${XM_LADDER[k][0]}` : xmNovK(score) ? `Novice ${xmNovK(score)}` : 'Novice';
-const xmLvZh = (k, score) => k ? XM_LADDER[k][1] : ['準備級', '準備級一級', '準備級二級'][xmNovK(score)];
+const xmLvName = (k, score) => k ? `${tx('Level {0}', k)} · ${XM_LADDER[k][0]}` : xmNovK(score) ? 'N' + xmNovK(score) : '< N1';   // below N1: no level passed yet
+const xmLvZh = (k, score) => k ? XM_LADDER[k][1] : ['未達準備級一級', '準備級一級', '準備級二級'][xmNovK(score)];
 const xmPartName = (bk, p) => tx(XM_PART[bk[0]][p - 1]);
 const xmBand = bk => bk[0] === 'N' ? 'Novice' : `Band ${bk[0]}`;
 const xmBookName = bk => `${xmBand(bk)} · ${tx('Vol. {0}', bk[1])}`;
@@ -8762,9 +8775,16 @@ function xaCard(){
   const sub = !rsReady('l') ? tx('Images not downloaded yet.') : rsPart('l') ? tx('Images ready, {0}/{1} audio downloaded.', n, all) : tx('{0}/{1} audio downloaded.', n, all);
   return `<button type="button" class="xa-card" data-aud="1"><span><b>${tx('Test resources')}</b><small>${sub}</small></span><em>${tx('Manage')}</em></button>`;   // listening's resources: the pictures and the audio, in one place
 }
+const xmBest = h => h.reduce((a, r) => r.score > a.score ? r : a);
+const xmRes700 = h => h.filter(r => r.k != null && r.v === 700);
+function xmHistAdd(s, r){   // the last 20 results; the highest is never let go
+  s.h.unshift(r); const top = xmBest(xmRes700(s.h));
+  s.h = s.h.slice(0, 20); if(!s.h.includes(top)) s.h[19] = top;
+}
 function xmRender(){
   const s = xmLoad(), saved = xmRunLoad();
-  const h = s.h.filter(r => r.k != null)[0], last = h && h.v === 700 ? tx('Last result: {0}', `${h.score} · ${h.k ? XM_LADDER[h.k][0] : xmLvName(0, h.score)}`) : '';
+  const hs = xmRes700(s.h), res = r => `${r.score} · ${r.k ? XM_LADDER[r.k][0] : xmLvName(0, r.score)}`;
+  const last = hs.length ? [tx('Last: {0}', res(hs[0])), tx('Highest: {0}', res(xmBest(hs)))] : null;
   const books = band => XM_BOOKS.filter(b => b[0] === band).map(bk => {
     const p = s.p[bk] || {}, its = XM_DATA_K[bk].i, done = its.filter(it => p[it[0]] != null).length, right = its.filter(it => p[it[0]] === it[6]).length;
     const go = `<span class="xm-pill">${tx('Start')}</span>`;   // always Start: the row's line already says how many are right
@@ -8781,7 +8801,7 @@ function xmRender(){
     <div class="seg xm-kind" role="tablist"><button type="button" role="tab" data-kind="r" class="${LI ? '' : 'on'}" aria-selected="${!LI}">${tx('Reading')} <span lang="zh-TW">閱讀</span></button><button type="button" role="tab" data-kind="l" class="${LI ? 'on' : ''}" aria-selected="${LI}">${tx('Listening')} <span lang="zh-TW">聽力</span></button></div>${LI ? xaCard() : rsCard('r')}
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">1</span><div><h3>${tx('Test simulation')}</h3><p>${tx('Like the real test: the explanations come at the end, with your score (0–700) and level.')}</p></div></div>
       <div class="xm-chips"><span>⏱ ${XM_KIND === 'l' ? tx('audio + {0} s', XL_ANS_S) : XM_SIM_MIN + ' ' + tx('min')}</span><span>${XM_SIM_N} ${tx('questions')}</span><span>Novice → B2</span></div>
-      ${simH}${last ? `<div class="xm-last">${esc(last)}</div>` : ''}</div>
+      ${simH}${last ? `<div class="xm-last">${last.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</div>
     <div class="xm-sec"><div class="xm-sh"><span class="xm-num">2</span><div><h3>${tx('Practice with explanations')}</h3><p>${tx('Pick a volume. Answer one question at a time; the explanation comes right after.')}</p></div></div>
       ${sec('NOVICE · N1–N2', books('N'))}${sec('BAND A · A1–A2', books('A'))}${sec('BAND B · B1–B2', books('B'))}</div>
     <div class="xm-note">TOCFL ${LI ? 'Listening' : 'Reading'} Mock Test · 國家華語測驗推動工作委員會 (SC-TOP)</div>`;
@@ -8842,7 +8862,10 @@ function xmText(t, cur){
 function xmQHTML(bk, i, sel, reveal){
   const it = xmIt(bk, i), g = xmGrp(bk, it), band = bk[0], part = it[1], opts = xmOpts(bk, it);
   let h = `<div class="xm-tag">${tx('Part {0}', part)} · ${esc(xmPartName(bk, part))}${XR && XR.sim ? '' : ` · ${xmBand(bk)} V${bk[1]} #${it[0]}`}</div>`;
-  if(XM_KIND === 'l') h += `<div class="xl-bar"><button type="button" class="xl-pb" data-xlplay aria-label="${tx('Play')}">${W_IC.play}</button></div>`;
+  if(XM_KIND === 'l') {
+    const sk = !(XR && XR.sim && !XR.done) && xaHas(bk);   // back and forward: with the recording, not while a test runs
+    h += `<div class="xl-bar">${sk ? xlReBtn() + xlSkBtn(-1) : ''}<button type="button" class="xl-pb" data-xlplay aria-label="${tx('Play')}">${W_IC.play}</button>${sk ? xlSkBtn(1) + xlRateBtn() : ''}</div>`;
+  }
   if(g){
     g[3].forEach(k => { h += `<img class="xm-img" src="${xmImg(k)}" alt="">`; });
     if(g[1]) h += `<div class="xm-psg" lang="zh-TW">${xmText(g[1], it[0])}</div>`;
@@ -9032,24 +9055,32 @@ function xlScript(bk, it){   // the first part of the explanation's box: the lin
 }
 // read aloud by the phone's voice (the recordings come later): a man lower, a woman higher, the rest in between
 let xlSeq = 0;
+let xlPos = null;   // where the sound is: {bk, i, onlyQ, k: the part (or the sentence), t: its time}; kept at a pause, gone at the end
 function xlStop(){
   if(XR && XR.qPlay) xlArm();   // a test's question: its recording has stopped, its 10 s start
   xlSeq++; try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
-  clearInterval(xaPoll); try{ if(!xaEl.paused){ xaEl.pause(); setAudioSession(); } }catch(e){}
-  xmBody.querySelectorAll('.xl-pb').forEach(b => { b.classList.remove('on'); b.innerHTML = W_IC.play; b.setAttribute('aria-label', tx('Play')); });
+  clearInterval(xaPoll); try{ if(!xaEl.paused){ if(xlPos && xlPos.t != null) xlPos.t = xaEl.currentTime; xaEl.pause(); setAudioSession(); } }catch(e){}
+  xmFoot.querySelectorAll('.xl-pb').forEach(b => { b.classList.remove('on'); b.innerHTML = W_IC.play; b.setAttribute('aria-label', tx('Play')); });
 }
-function xlPlay(bk, i, onlyQ){
+function xlBtnOn(){   // playing: ❚❚ in practice (▶ goes on from there), a square in the test (▶ starts over)
+  const b = xmFoot.querySelector('.xl-pb'), sim = XR && XR.sim && !XR.done; if(!b) return;
+  b.classList.add('on'); b.innerHTML = sim ? W_IC.stop : W_IC.pause; b.setAttribute('aria-label', tx(sim ? 'Stop' : 'Pause'));
+}
+function xlPlay(bk, i, onlyQ, at){   // at: go on from there (a pause in practice)
   xlStop();
-  if(xaHas(bk)){ xaPlay(bk, xmIt(bk, i), onlyQ); return; }   // the test's own recording, when this volume is on the device
+  if(at) onlyQ = at.onlyQ;
+  const pos = xlPos = {bk, i, onlyQ, k: at ? at.k : 0, t: at ? at.t : null};
+  if(xaHas(bk)){ xaPlay(bk, xmIt(bk, i), onlyQ, pos); return; }   // the test's own recording, when this volume is on the device
   if(!lsCanHear()){ toast(tx('No voice for Chinese on this device')); return; }
   const it = xmIt(bk, i), seq = xlSeq, v = pickVoice(), lines = [];
   // a long passage is read a sentence at a time: some phones stop a long utterance part way
   xlLines(bk, it, onlyQ).forEach(([w, t]) => { (t.match(/[^。！？]+[。！？」]*/g) || [t]).forEach((c, j, a) => lines.push([w, c, j, j === a.length - 1])); });
-  const b = xmBody.querySelector('.xl-pb'); if(b){ b.classList.add('on'); b.innerHTML = W_IC.pause; b.setAttribute('aria-label', tx('Pause')); }
-  let k = 0;
+  xlBtnOn();
+  let k = pos.k;
   const next = () => {
     if(seq !== xlSeq) return;
-    if(k >= lines.length){ xlStop(); return; }
+    if(k >= lines.length){ xlPos = null; xlStop(); return; }
+    pos.k = k;
     const [w, t, j, last] = lines[k++], o = w && 'ABCD'.includes(w);
     const u = new SpeechSynthesisUtterance((o && !j ? w + '，' : '') + t.replace(/[（(][^)）]*[)）]/g, ''));
     u.lang = 'zh-TW'; if(v){ u.voice = v; u.lang = v.lang; }
@@ -9060,12 +9091,16 @@ function xlPlay(bk, i, onlyQ){
   };
   next();
 }
-xmBody.addEventListener('click', e => {
-  const b = e.target.closest('[data-xlplay]'); if(!b || !XR) return;
-  e.stopPropagation(); xaUnlock();
+xmFoot.addEventListener('click', e => {
+  const b = e.target.closest('[data-xlplay], [data-xlskip], [data-xlrate]'); if(!b || !XR) return;
+  e.stopPropagation();
+  if(b.dataset.xlrate != null){ xlRate = XL_RATES[(XL_RATES.indexOf(xlRate) + 1) % XL_RATES.length]; try{ localStorage.setItem(LS_XLR, xlRate); }catch(er){} xlRateIn(b); xlRateSet(); return; }
+  xaUnlock();
   if(b.classList.contains('on')){ xlStop(); return; }
   const c = XR.sim && !XR.done ? XR.cur : XR.rvCur || (!XR.sim ? {bk: XR.bk, i: XR.idx[XR.pos]} : null);
-  if(c) xlPlay(c.bk, c.i);
+  if(b.dataset.xlskip){ if(c) xlSkip(c.bk, c.i, b.dataset.xlskip * XL_SK); return; }
+  const at = c && !(XR.sim && !XR.done) && xlPos && !xlPos.end && xlPos.bk === c.bk && xlPos.i === c.i ? xlPos : null;   // in practice ▶ goes on from the pause; in the test it starts over
+  if(c) xlPlay(c.bk, c.i, false, at);
 }, true);
 // ---------- the test's own recordings: one file per volume, downloaded once and kept on this device (IndexedDB), apart
 // from the page, so an update of the page downloads nothing again; XL_AUD gives where each question is in its file ----------
@@ -9075,6 +9110,7 @@ xaEl.addEventListener('error', () => { if(xaEl.src.startsWith('blob:')) xlStop()
 let xaDB = null, xaHave = {}, xaURL = {}, xaJob = {}, xaPoll = null, xaUnl = false;
 function xaUnlock(){   // a phone lets a sound start later (after a wait, or reading the file) once it has played on a tap: a moment of silence, on the first tap
   if(xaUnl || !Object.keys(xaHave).length) return; xaUnl = true;
+  if(!xaEl.paused) return;   // playing already: nothing to open, and its place is kept
   try{ xaEl.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; const p = xaEl.play(); if(p && p.then) p.then(() => { if(xaEl.src.startsWith('data:')) xaEl.pause(); }, () => { xaUnl = false; }); }catch(e){ xaUnl = false; }
 }
 function xaOpen(){
@@ -9158,26 +9194,57 @@ async function xaSrc(bk){
   const b = await xaDo('readonly', st => st.get(f)).catch(() => null);
   return b ? (xaURL[f] = URL.createObjectURL(b)) : null;
 }
-function xaPlay(bk, it, onlyQ){   // the passage (first question of a group, or asked again) and then the question
-  const seq = xlSeq, a = XL_AUD[bk], segs = [], g = it[4] && a.p[it[4]];
+const XL_SK = 3;   // seconds
+const xlSkBtn = d => `<button type="button" class="xl-sk" data-xlskip="${d}" aria-label="${tx(d < 0 ? 'Back {0} seconds' : 'Forward {0} seconds', XL_SK)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path${d > 0 ? ' transform="matrix(-1 0 0 1 24 0)"' : ''} d="M4 4.04v4.2h4.2M4.6 8.24A8.3 8.3 0 1 1 3.7 11.94"/><path stroke-width="1.45" transform="translate(12 12) scale(.92) translate(-12.03 -12)" d="M10.1 9.9c.35-.55 1-.85 1.9-.85 1.1 0 1.85.6 1.85 1.42S13.1 11.9 12 11.9c1.150 0 1.950.6 1.950 1.500S13.150 14.950 12 14.950c-.95 0-1.600-.3-1.950-.9"/></svg></button>`;
+// from the start again (the quiz's "give up" icon, turned round), and how fast the recording runs in practice: kept; the test is always at 1
+const xlReBtn = () => `<button type="button" class="xl-sk" data-xlskip="0" aria-label="${tx('From the start')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 5l-9 7 9 7z" style="fill:currentColor"/><path d="M5.5 5v14"/></svg></button>`;
+const XL_RATES = [1, 1.25, .75], LS_XLR = 'tocfl-xl-rate-v1';
+let xlRate = 1; try{ const r = +localStorage.getItem(LS_XLR); if(XL_RATES.includes(r)) xlRate = r; }catch(e){}
+const xlRateIn = b => { b.textContent = xlRate + '×'; b.classList.toggle('xl-rl', xlRate !== 1); b.setAttribute('aria-label', tx('Speed') + ' ' + xlRate + '×'); };
+const xlRateBtn = () => `<button type="button" class="xl-sk xl-rt${xlRate !== 1 ? ' xl-rl' : ''}" data-xlrate aria-label="${tx('Speed')} ${xlRate}×">${xlRate}×</button>`;
+function xlRateSet(){ const r = XR && XR.sim && !XR.done ? 1 : xlRate; try{ xaEl.defaultPlaybackRate = r; xaEl.playbackRate = r; }catch(e){} }
+function xaSegs(bk, it, onlyQ){   // the parts heard, in order: the passage (first question of a group, or asked again) and then the question
+  const a = XL_AUD[bk], segs = [], g = it[4] && a.p[it[4]];
   if(g && !onlyQ) segs.push(g);
   if(a.q[it[0]]) segs.push(a.q[it[0]]);
-  const b = xmBody.querySelector('.xl-pb'); if(b){ b.classList.add('on'); b.innerHTML = W_IC.pause; b.setAttribute('aria-label', tx('Pause')); }
+  return segs;
+}
+function xlSkip(bk, i, d){   // paused, it stays paused, only its place moves; at the end, back plays the last seconds
+  const at = xlPos && xlPos.bk === bk && xlPos.i === i ? xlPos : null, on = !!xmFoot.querySelector('.xl-pb.on');
+  if(!d || !at && d < 0){ xlPlay(bk, i); return; }   // from the start: all of it, the passage too
+  if(!at) return;
+  const segs = xaSegs(bk, xmIt(bk, i), at.onlyQ); if(!segs.length) return;
+  let k = Math.min(at.k, segs.length - 1), t = at.end ? segs[k][1] : !xaEl.paused ? xaEl.currentTime : at.t == null ? segs[k][0] : at.t;
+  t += d;
+  if(t < segs[k][0]){ const o = segs[k][0] - t; if(k){ k--; t = Math.max(segs[k][0], segs[k][1] - o); } else t = segs[k][0]; }
+  else if(t >= segs[k][1]){
+    if(k < segs.length - 1){ k++; t = segs[k][0]; }
+    else { if(!at.end){ xlStop(); at.k = k; at.end = true; } return; }
+  }
+  if(on && k === at.k && !xaEl.paused){ xaEl.currentTime = t; return; }
+  const to = {bk, i, onlyQ: at.onlyQ, k, t};
+  if(on || at.end) xlPlay(bk, i, false, to); else xlPos = to;
+}
+function xaPlay(bk, it, onlyQ, pos){
+  const seq = xlSeq, segs = xaSegs(bk, it, onlyQ);
+  xlBtnOn();
   xaSrc(bk).then(u => {
     if(seq !== xlSeq) return;
     if(!u){ xlStop(); return; }
-    let k = 0;
+    let k = pos.k < segs.length ? pos.k : 0;
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}   // iPhone: heard with the silent switch on too (the app's sounds are "ambient", hushed by it)
     const go = () => {
       if(seq !== xlSeq) return;
-      if(k >= segs.length){ xlStop(); return; }
-      const [s, e] = segs[k++];
-      try{ xaEl.currentTime = s; }catch(er){}
+      if(k >= segs.length){ xlStop(); pos.end = true; return; }
+      const [s, e] = segs[k], from = k === pos.k && pos.t != null ? Math.min(Math.max(pos.t, s), e) : s;
+      pos.k = k++; pos.t = from;
+      try{ xaEl.currentTime = from; }catch(er){}
+      xlRateSet();
       const pr = xaEl.play(); if(pr && pr.catch) pr.catch(() => { if(seq === xlSeq) xlStop(); });
       clearInterval(xaPoll);
       xaPoll = setInterval(() => {
         if(seq !== xlSeq){ clearInterval(xaPoll); return; }
-        if(xaEl.currentTime >= e || xaEl.ended){ clearInterval(xaPoll); xaEl.pause(); setTimeout(go, 350); }
+        if(xaEl.currentTime >= e || xaEl.ended){ clearInterval(xaPoll); xaEl.pause(); pos.k = k; pos.t = null; setTimeout(go, 350); }
       }, 50);
     };
     if(xaEl.src !== u){ xaEl.src = u; xaEl.addEventListener('loadedmetadata', go, {once: true}); xaEl.load(); }
@@ -9235,12 +9302,15 @@ function xlAuto(bk, i, prev){
   const it = xmIt(bk, i), same = prev && prev.bk === bk && it[4] && xmIt(prev.bk, prev.i)[4] === it[4];
   const r = XR;
   if(r && r.sim && !r.done && r.qWait) r.qEnd = Date.now() + 250 + xlDur(bk, it, same) + XL_ANS_S * 1e3;   // the clock starts with the recording
-  setTimeout(() => { if(XR && xmBody.querySelector('.xl-pb')){ xlPlay(bk, i, same); if(r && r === XR && r.qWait) r.qPlay = true; } }, 250);
+  setTimeout(() => { if(XR && xmFoot.querySelector('.xl-pb')){ xlPlay(bk, i, same); if(r && r === XR && r.qWait) r.qPlay = true; } }, 250);
 }
 function xmShow(html, foot){
-  xlStop();
+  xlStop(); xlPos = null;
   xmBody.innerHTML = html; xmBody.scrollTop = 0;
   xmFoot.innerHTML = foot || '';
+  const bar = xmBody.querySelector('.xl-bar');   // listening: its buttons stay at the bottom, under Continue
+  if(bar) xmFoot.append(bar);
+  xmRun.classList.toggle('au', !!bar);
 }
 function xmFootBtn(label, id, dis){ return `<button type="button" class="cf-btn cf-yes" id="${id}"${dis ? ' disabled' : ''}>${label}</button>`; }
 
@@ -9405,10 +9475,11 @@ function xmSimTimeUp(){
   r.theta = xmTheta(r.resp, XM_MU);
   xmSimNext(); xmRunSave();
 }
-function xmSimSelect(k){
-  const r = XR; r.sel = k;
+function xmSimSelect(k){   // tapped again: taken back
+  const r = XR; if(r.sel === k) k = null; r.sel = k;
   xmBody.querySelectorAll('.xm-opt').forEach(b => b.classList.toggle('sel', +b.dataset.k === k));
-  const nb = document.getElementById('xmNext'); if(nb) nb.disabled = false;
+  const nb = document.getElementById('xmNext'); if(nb) nb.disabled = k == null;
+  const o = xmBody.querySelector('.xm-opt.sel'); if(o) o.scrollIntoView({block: 'nearest'});   // Continue came in under it
 }
 function xmSimConfirm(){
   const r = XR; if(r.sel == null) return;
@@ -9425,7 +9496,8 @@ function xmSimFinish(){
   const lv = xmLevel(score), right = r.resp.filter(x => x.ok).length;
   const mins = Math.round((XM_KIND === 'l' ? xmEl(r) : XM_SIM_MIN * 60e3 - (r.paused ? r.left : Math.max(0, r.end - Date.now()))) / 60e3);
   xmRunDrop(); xmPauseBtn(false);
-  const s = xmLoad(); s.h.unshift({v: 700, k: lv.k, score, right, n: r.resp.length, d: Date.now()}); s.h = s.h.slice(0, 20); xmSaveSt(s);
+  const s = xmLoad(); xmHistAdd(s, {v: 700, k: lv.k, score, right, n: r.resp.length, d: Date.now()});
+  xmSaveSt(s);
   r.res = {lv, right, mins};
   xmSimResult();
 }
@@ -9522,7 +9594,7 @@ async function dcLoad(){
 function dcPaint(){
   const b = document.getElementById('dcBtn'); if(!b) return;
   b.hidden = !dcN; if(!dcN) return;
-  const say = dcN === 1 ? tx('1 person studied today') : tx('{0} people studied today', dcN.toLocaleString('en-US'));
+  const say = dcN === 1 ? tx('1 person studied today!') : tx('{0} people studied today!', dcN.toLocaleString('en-US'));
   b.innerHTML = `<svg viewBox="3.3 3.3 17.4 18.2" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.8 20.5c0-4.4 3.6-7.2 8.2-7.2s8.2 2.8 8.2 7.2c0 .6-.4 1-1 1H4.8c-.6 0-1-.4-1-1z"/></svg>${dcN > 9999 ? '9999+' : dcN}<span class="dc-b" aria-hidden="true">${esc(say)}</span>`;
   b.setAttribute('aria-label', say);
 }
